@@ -5,4 +5,4 @@ User-agent: *
 Allow: /
 Disallow: /404.html
 
-Sitemap: https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/sitemap.xml
+Sitemap: https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/sitemap.xml

@@ -22,7 +22,7 @@ These three are placeholders and must be replaced.
 
 3. **The site address.** Canonical links, `sitemap.xml`, `robots.txt` and the
    Open Graph tags all name
-   `https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/`, and `404.html`
+   `https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/`, and `404.html`
    has `<base href="/NodeFlow-Onsite-Sensing-System/">`. If the site moves to
    its own domain or the repository is renamed, update those together. The 404
    page loads unstyled on a local server because of that line, which is

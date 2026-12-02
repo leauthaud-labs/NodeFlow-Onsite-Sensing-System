@@ -13,7 +13,7 @@
 
   var CONFIG = {
     /* public site address. used for canonical links and sharing. */
-    siteUrl: "https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/",
+    siteUrl: "https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/",
 
     /*
  ---- contact

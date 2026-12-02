@@ -14,7 +14,7 @@ saved setups are kept in your own browser and can be cleared at any time with
 **Clear** on the generator page or by clearing this site's data.
 
 The full policy is on the
-[privacy page](https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/privacy.html).
+[privacy page](https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/privacy.html).
 
 ## Reporting a problem
 

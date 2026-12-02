@@ -7,7 +7,7 @@
 <p align="center">
   A web page that writes the Arduino code for your soil sensors, so you do not have to.
   <br>
-  <a href="https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/"><strong>Open the code generator</strong></a>
+  <a href="https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/"><strong>Open the code generator</strong></a>
 </p>
 
 ---
@@ -74,12 +74,12 @@ through the barrel jack, not on USB.
 
 ## Getting started
 
-1. Open the [code generator](https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/).
+1. Open the [code generator](https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/).
 2. Add one block per sensor: the sensor, the port, the measurement, the display.
 3. Fill in the calibration values for your field. The defaults are a starting
    point, not a measurement of your soil.
 4. Press generate and download the `.ino` file.
-5. Follow [what to do after you download](https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/thank-you.html)
+5. Follow [what to do after you download](https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/thank-you.html)
    to get it onto the board.
 
 ## Repository layout
@@ -195,7 +195,7 @@ Nothing is sent while you fill in the form. When you confirm a download, and
 only then, the details you typed are recorded for the research project, after
 you have read the consent form. There are no advertising cookies and no third
 party trackers. The full policy is on the
-[privacy page](https://fernlag.github.io/NodeFlow-Onsite-Sensing-System/privacy.html).
+[privacy page](https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/privacy.html).
 
 ## Built with
 
