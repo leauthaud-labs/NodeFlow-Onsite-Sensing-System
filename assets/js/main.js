@@ -1997,7 +1997,7 @@ function addBlock() {
     .map(([k, v]) => `<option value="${escapeHtml(k)}">${escapeHtml(tData("sensors", k, v.label))}</option>`)
     .join("");
   const outputOpts = defCfg.outputs
-    .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(tData("outputs", o.value, o.display || o.value))}</option>`)
+    .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(tData("outputs", o.value, o.display || o.value, defKey))}</option>`)
     .join("");
   const vizOpts = VIZ_OPTIONS.map(
     (v) => `<option value="${escapeHtml(v.value)}">${escapeHtml(tData("viz", v.value, v.label))}</option>`,
@@ -2226,7 +2226,11 @@ function updateRemoveBtns() {
 function updatePortTip(bid) {
   setTip(
     `port-tip-${bid}`,
-    PORT_TIPS[document.getElementById(`port-sel-${bid}`).value] || "",
+    tData(
+      "ports",
+      document.getElementById(`port-sel-${bid}`).value,
+      PORT_TIPS[document.getElementById(`port-sel-${bid}`).value] || "",
+    ),
   );
 }
 
@@ -2235,7 +2239,7 @@ function updateOutputTip(bid) {
   const key = document.getElementById(`stype-sel-${bid}`).value;
   const cfg = SENSOR_TYPES[key];
   const match = cfg?.outputs.find((o) => o.value === val);
-  setTip(`output-tip-${bid}`, tData("outputTips", val, match?.tip || ""));
+  setTip(`output-tip-${bid}`, tData("outputTips", val, match?.tip || "", key));
   refreshParams(bid);
   refreshViz(bid);
 }
@@ -2590,7 +2594,7 @@ function onSensorChange(bid) {
   document.getElementById(`output-sel-${bid}`).innerHTML = cfg.outputs
     .map(
       (o) =>
-        `<option value="${escapeHtml(o.value)}">${escapeHtml(tData("outputs", o.value, o.display || o.value))}</option>`,
+        `<option value="${escapeHtml(o.value)}">${escapeHtml(tData("outputs", o.value, o.display || o.value, key))}</option>`,
     )
     .join("");
   updateOutputTip(bid);
@@ -2642,14 +2646,17 @@ function addParamRow(
       ? valueVal
       : "0";
   const shownName = displayVal || nameVal;
+  /* which sensor this row belongs to, for wording written for one sensor */
+  const sensorId = document.getElementById(`stype-sel-${bid}`)?.value || "";
+  const tipText = tooltipText ? tData("paramTips", nameVal, tooltipText, sensorId) : "";
   row.innerHTML = `
     <div class="field">
       <div class="field-label">
         <span class="param-name-caption">${escapeHtml(t("form.parameter"))}</span>
-        ${tooltipText ? tipBadge(tooltipText) : ""}
+        ${tipText ? tipBadge(tipText) : ""}
       </div>
       <input type="text" id="pname-${rid}" value="${escapeHtml(nameVal)}" required readonly style="display:none">
-      <div class="param-display-name" id="plabel-${rid}">${escapeHtml(tData("params", nameVal, shownName))}</div>
+      <div class="param-display-name" id="plabel-${rid}">${escapeHtml(tData("params", nameVal, shownName, sensorId))}</div>
     </div>
     <div class="field value-unit-field">
       <div class="value-unit-labels">
@@ -2660,7 +2667,7 @@ function addParamRow(
         ${
           choices.length
             ? `<select id="pval-${rid}" required aria-required="true" aria-labelledby="plabel-${rid} pvlabel-${rid}" onchange="onChoiceParam(${bid}, '${escapeJsString(nameVal)}', this.value)" style="flex:1">
-               ${choices.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultVal ? "selected" : ""}>${escapeHtml(c)}</option>`).join("")}
+               ${choices.map((c) => `<option value="${escapeHtml(c)}" ${c === defaultVal ? "selected" : ""}>${escapeHtml(tData("choices", `${nameVal}.choice.${c}`, c, sensorId))}</option>`).join("")}
              </select>`
             : `<input type="number" id="pval-${rid}" value="${escapeHtml(defaultVal)}" placeholder="0" step="0.001" required aria-required="true" aria-labelledby="plabel-${rid} pvlabel-${rid}"
                ${minVal !== "" ? `min="${minVal}"` : ""}
@@ -3073,7 +3080,7 @@ function openSurvey(prefill = {}) {
       <div class="field survey-field">
         <label for="sq-${escapeHtml(q.key)}">${escapeHtml(tData("survey", q.key, q.label))} ${req}</label>
         <input type="${escapeHtml(q.type)}" id="sq-${escapeHtml(q.key)}"
-               placeholder="${escapeHtml(q.placeholder || "")}"
+               placeholder="${escapeHtml(tData("surveyPlaceholders", q.key, q.placeholder || ""))}"
                maxlength="${maxLen}" autocomplete="${q.key === "email" ? "email" : q.key === "name" ? "name" : q.key === "country" ? "country-name" : "off"}"
                value="${escapeHtml(val)}" ${q.required ? 'required aria-required="true"' : ""}
                aria-describedby="sqerr-${escapeHtml(q.key)}">
