@@ -26,7 +26,7 @@ const SENSOR_TYPES = {
       {
         value: "Volumetric Soil Moisture",
         display: "Volumetric Soil Moisture",
-        tip: "The volumetric soil moisture content, expressed here as a percentage (%), is the volume of water relative to the volume of soil. It is calculated as θv = Vw/Vs⋅100 where Vw is the water volume, Vs the dry soil volume.",
+        tip: "The volumetric soil moisture content, expressed here as a percentage (%), is the volume of water relative to the volume of soil. It is calculated as θv = Vw/Vs⋅100 where Vw is the water volume, Vs the dry soil volume. If you choose the Very dry / Dry / Wet display, the state is based on the Wilting point and Field capacity you enter: below the wilting point shows Very dry, between the two shows Dry, and at or above field capacity shows Wet.",
       },
       {
         value: "Vertical Flow Rate",
@@ -441,7 +441,7 @@ const VIZ_OPTIONS = [
   },
   {
     value: "transformed_lcd",
-    label: "Transformed Raw Value 0-100",
+    label: "Transformed Raw Value (%)",
     tip: "A more concise version of the raw sensor value",
   },
   {
@@ -547,7 +547,7 @@ const OUTPUT_VIZ = {
     "Wetting Front": ["none", "front_lcd"],
     "Volumetric Soil Moisture": ["none", "bar", "transformed_lcd", "state_lcd"],
     "Vertical Flow Rate": ["none", "rate_lcd"],
-    "Total Available Water": ["none", "bar", "transformed_lcd", "state_lcd"],
+    "Total Available Water": ["none", "bar", "transformed_lcd"],
   },
   Watermark: {
     "Raw value (Resistance)": ["none", "raw_lcd"],
@@ -1610,7 +1610,17 @@ function isDirectWiring(block) {
   return !!p && /direct/i.test(String(p.value));
 }
 
-function stateLinesFor(sensorKey) {
+function stateLinesFor(sensorKey, outKey, idx) {
+  /*
+ volumetric moisture is a plain percentage, so it almost never lands on
+     exactly 0 or 100. judge it against this soil's own wilting point and
+     field capacity instead: below WP very dry, below FC dry, else wet.
+*/
+  if (sensorKey === "DF_robot" && outKey === "Total Available Water (volumetric?)") {
+    return `  if      (percent < WP_${idx} * 100.0) lcd.print(F("VERY DRY        "));
+  else if (percent < FC_${idx} * 100.0) lcd.print(F("DRY             "));
+  else                                 lcd.print(F("WET             "));`;
+  }
   if (sensorKey === "Watermark" || sensorKey === "Watermark_Temperature") {
     return `  if      (percent == 0)  lcd.print(F("Dry plant stress"));
   else if (percent < 100) lcd.print(F("Irrigation range"));
@@ -1700,7 +1710,7 @@ function buildIno(blocks, surveyAnswers = {}) {
     vars.port = labelPort;
     /* LCD line 1: port, short sensor name, then the value. */
     vars.label = `${labelPort} ${(wiredDirect ? SENSOR_ABBREV_DIRECT[sensorKey] : SENSOR_ABBREV[sensorKey]) || SENSOR_ABBREV[sensorKey] || "SENSOR"}`;
-    vars.stateLines = stateLinesFor(sensorKey);
+    vars.stateLines = stateLinesFor(sensorKey, outKey, idx);
 
     /*
  the sensor's constants block declares every parameter the sensor has,

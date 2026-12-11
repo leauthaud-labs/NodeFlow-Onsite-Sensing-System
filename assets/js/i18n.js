@@ -342,7 +342,7 @@
     "next.s4p":
       "The top line of the Arduino screen shows the port number, the abbreviated sensor name and the value, like <code>A2 WM200SS 34 kPa</code>. The bottom line shows the bar, state or warning you chose. Press the board's left and right buttons to step through your sensors. The backlight goes out after five minutes without a button press; any button wakes it.",
     "next.s4p2":
-      "Some choices leave the bottom line blank, and that is normal. <em>Raw value</em>, <em>Transformed Raw Value 0-100</em> and <em>Temperature</em> put everything on the top line. <em>No visualization</em> goes further: the sensor is still read, but nothing about it appears on the screen at all. If you want the bottom line used, choose a visualization that draws there, such as <em>Percentage bar</em> or one of the <em>State</em> options.",
+      "Some choices leave the bottom line blank, and that is normal. <em>Raw value</em>, <em>Transformed Raw Value (%)</em> and <em>Temperature</em> put everything on the top line. <em>No visualization</em> goes further: the sensor is still read, but nothing about it appears on the screen at all. If you want the bottom line used, choose a visualization that draws there, such as <em>Percentage bar</em> or one of the <em>State</em> options.",
     "next.faqH": "If something looks wrong",
     "next.q1": "The screen is blank or shows blocks",
     "next.a1":
