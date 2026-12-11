@@ -328,13 +328,19 @@
     "next.lede":
       "Thank you. Your configuration choice helps us understand how the system is being used.",
     "next.lede2":
-      "This page will walk you through the process of uploading this code onto your Arduino board. If you have not done so already, please <a href=\"https://www.arduino.cc/en/software\" target=\"_blank\" rel=\"noopener\">download the Arduino IDE application here</a>. Note that no additional software, packages or configuration are needed. You will also need a USB B to USB A cable, the square-ended kind that comes with most printers, to connect the board to your computer.",
+      "This page will walk you through the process of uploading this code onto your Arduino board. You will need a USB B to USB A cable, the square-ended kind that comes with most printers, to connect the board to your computer.",
+    "next.s0h":
+      "Download the Arduino IDE",
+    "next.s0p":
+      "If you do not have it already, <a href=\"https://www.arduino.cc/en/software\" target=\"_blank\" rel=\"noopener\">download the Arduino IDE application here</a> and install it. No additional software, packages or configuration are needed.",
     "next.s1h": "Open the file",
     "next.s1p":
       "Find the <code>.ino</code> file in your downloads folder and open it with the Arduino IDE. The Arduino IDE will ask to move this file into a new folder. Select yes or OK.",
     "next.s2h": "Choose the board and the port",
     "next.s2p":
-      "Plug the Arduino into your computer with the USB cable. In the Arduino IDE, set <strong>Tools &rsaquo; Board</strong> to <em>Arduino Uno</em>. On some versions of the Arduino IDE it sits one level deeper, under <strong>Tools &rsaquo; Board &rsaquo; Arduino AVR Boards &rsaquo; Arduino Uno</strong>. Then set <strong>Tools &rsaquo; Port</strong> to the port that appeared when you plugged the board in. If no port appeared, try a different USB cable: many cables carry power but no data.",
+      "Before you plug anything in, put the system together: attach the LCD screen to the Arduino board and connect your sensors to the ports you chose in the form. Then plug the Arduino into your computer with the USB cable. In the Arduino IDE software, set <strong>Tools &rsaquo; Board</strong> to <em>Arduino Uno</em>. On some versions of the Arduino IDE it sits one level deeper, under <strong>Tools &rsaquo; Board &rsaquo; Arduino AVR Boards &rsaquo; Arduino Uno</strong>. Then set <strong>Tools &rsaquo; Port</strong> to the port that appeared when you plugged the board in.",
+    "next.s2p2":
+      "If no port appeared, try a different USB cable, since many cables carry power but no data, and try the other USB ports on your computer. If you are unsure which port is the Arduino, open <strong>Tools &rsaquo; Port</strong> before plugging the board in and note which ports are listed. Then plug the board in: the new port that appears is the one to select. You can also do it the other way around: unplug the board and see which port disappears from the list.",
     "next.s3h": "Upload",
     "next.s3p":
       "Press the upload arrow. When the Arduino IDE says <em>Done uploading</em>, the display starts showing readings.",
@@ -343,6 +349,8 @@
       "The top line of the Arduino screen shows the port number, the abbreviated sensor name and the value, like <code>A2 WM200SS 34 kPa</code>. The bottom line shows the bar, state or warning you chose. Press the board's left and right buttons to step through your sensors. The backlight goes out after five minutes without a button press; any button wakes it.",
     "next.s4p2":
       "Some choices leave the bottom line blank, and that is normal. <em>Raw value</em>, <em>Transformed Raw Value (%)</em> and <em>Temperature</em> put everything on the top line. <em>No visualization</em> goes further: the sensor is still read, but nothing about it appears on the screen at all. If you want the bottom line used, choose a visualization that draws there, such as <em>Percentage bar</em> or one of the <em>State</em> options.",
+    "next.s4p3":
+      "To save battery, unplug the battery when you are not using the system. The backlight already turns off after five minutes without a button press, but the board keeps using power as long as the battery is connected.",
     "next.faqH": "If something looks wrong",
     "next.q1": "The screen is blank or shows blocks",
     "next.a1":
@@ -355,11 +363,11 @@
       "Higher percentages always mean wetter soil, in every measurement except the raw reading, which reports the sensor faithfully. If a capacitive probe reads backwards, your air and water calibration values are probably swapped. Generate a file with the raw value as the measurement, note the reading in open air and in water, then put those two numbers back into the form.",
     "next.q4": "A battery warning appears",
     "next.a4":
-      "The code measures the supply voltage against the chip's internal 1.1&nbsp;V reference. It only works on battery power through the barrel jack. On USB power, including a USB power bank, the reading is not meaningful and the warning can be ignored.",
+      "When the 9&nbsp;V battery is running low, a low-battery warning appears on the bottom line of the screen. This warning only applies when the Arduino runs on a battery plugged into the barrel jack (the round power socket). On USB power, including a USB power bank, the warning is not meaningful and can be ignored.",
     "next.q5":
       "The calibration values in the form or the display values do not match my soil",
     "next.a5":
-      "Calibration values and soil-texture thresholds are your field's, not ours. The defaults are a starting point. Change them in the form and generate the file again.",
+      "Sensor calibration values and soil-texture thresholds belong to your field, not to us. The values already filled in when you are asked for calibration values (for example, Air value) are defaults: they approximate a typical sensor and average soil conditions. It is better to measure these values with your own sensor. Change them in the form and generate the file again. It may take a few rounds of adjusting to get them right, and we recommend always checking the readings against your own knowledge of your field's soil water conditions. This tool helps you monitor your soil water status, but it cannot replace your own knowledge of your field and farm. One approach is to start with the simplest measurements, which need the fewest calibration values, and move on to the more complex calculations as you learn. The measurements are listed under the question “For this sensor and this port, I want to see the variable specified below on my screen:”, with the simplest ones, such as Raw Sensor Value, near the top.",
     "next.laterH": "Coming back later",
     "next.laterP":
       "Your configuration is saved in this browser. Open the generator again and load it from the list at the top of the form, adjust what changed, and download a new file. Nothing is overwritten: tick the date-stamp option if you want each download kept separately.",
