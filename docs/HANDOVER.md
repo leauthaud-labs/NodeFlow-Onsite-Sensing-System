@@ -69,10 +69,9 @@ option is "no visualization".
 It needs Node and `g++` or `clang++`. Without a compiler it still runs the text
 checks and says the compile step was skipped.
 
-**Then bump `CACHE_NAME` in `sw.js`.** This is the step that breaks
-deployments when it is forgotten. The service worker serves its cached copy
-first, so without a new cache name a returning visitor keeps the old page
-indefinitely and reports bugs you already fixed.
+**No cache step is needed.** The service worker fetches every file from the
+network first and uses its stored copy only when offline, so a push reaches
+visitors on their next page load (allow about 10 minutes for GitHub Pages).
 
 ## Things that will surprise you
 

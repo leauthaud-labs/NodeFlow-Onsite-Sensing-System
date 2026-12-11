@@ -164,8 +164,6 @@ self.NODEFLOW_TRANSLATIONS = {
    "page.backToGenerator": "Volver al generador de código",
    "foot.contactTeam": "El equipo del proyecto",
    "bar.offline": "Está sin conexión. El formulario sigue funcionando y su archivo se descargará. La información de investigación se envía cuando vuelva a conectarse.",
-   "bar.update": "Hay una nueva versión de esta página.",
-   "bar.updateBtn": "Actualizar",
    "terms.pageTitle": "Términos de uso | Sistema de sensores NodeFlow In Situ",
    "terms.h1": "Términos de uso",
    "terms.updated": "Última actualización: 29 de agosto de 2026",

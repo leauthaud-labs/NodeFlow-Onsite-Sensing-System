@@ -235,8 +235,6 @@
     "foot.contactTeam": "The project team",
     "bar.offline":
       "You are offline. The form still works and your file will download. Research information is sent when you reconnect.",
-    "bar.update": "A new version of this page is available.",
-    "bar.updateBtn": "Refresh",
     "terms.pageTitle": "Terms of Use | NodeFlow On-site Sensing System",
     "terms.h1": "Terms of use",
     "terms.updated": "Last updated: 29 August 2026",

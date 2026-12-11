@@ -35,11 +35,11 @@ These three are placeholders and must be replaced.
 3. `python3 tools/verify_sketches.py`, which compiles every sketch the form can
    produce. Any change to the Arduino templates or to the spreadsheet can break
    a combination you did not think to try by hand.
-4. **Bump `CACHE_NAME` in `sw.js`** (`nodeflow-cache-v5` to `-v6`, and so on).
-   This is the step that breaks deployments when it is skipped. The service
-   worker serves the cached copy first, so without a new cache name a returning
-   visitor keeps the old page and the old generator, indefinitely, and reports
-   bugs you have already fixed.
+4. No cache step. The service worker fetches every file from the network
+   first and keeps its stored copy only for offline use, so visitors get the
+   new version on their next page load. GitHub Pages can hold an old copy for
+   up to about 10 minutes. Change `CACHE_NAME` in `sw.js` only if you need to
+   throw away every visitor's stored copy at once.
 5. Check the pages still load over a local server:
    `python3 -m http.server 8000`, then `http://localhost:8000`. The page
    detects localhost and unregisters the service worker, so you always see your
@@ -85,7 +85,7 @@ does.
 
 - Open the site in a private window. A private window has no old service
   worker, so it shows what a new visitor gets.
-- In an ordinary window, confirm the "A new version is available" bar appears
-  on a page you had open before the deploy. If it never appears, `CACHE_NAME`
-  was not bumped.
+- In an ordinary window you used before the deploy, reload the page and
+  confirm the change shows. Allow about 10 minutes for GitHub Pages to catch
+  up.
 - Generate a file end to end and confirm a row arrives in the spreadsheet.

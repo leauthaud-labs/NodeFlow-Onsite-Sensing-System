@@ -5,13 +5,20 @@
    MUST stay at the repository root: a service worker can only
    control pages at or below its own path.
 
-   bump CACHE_NAME on every deploy. without it, people who have
-   already visited keep the old files.
+   network first: when online, every file comes fresh from the server and
+   the copy here is refreshed, so a push reaches visitors on their next page
+   load with nothing to bump. the stored copy is used only when the network
+   fails or is too slow (see NETWORK_TIMEOUT_MS). change CACHE_NAME only to
+   throw away every stored copy at once.
     */
 
 importScripts("assets/js/config.js");
 
-const CACHE_NAME = "nodeflow-cache-v24";
+const CACHE_NAME = "nodeflow-cache-v25";
+
+/* on a weak field connection, wait this long before falling back to the
+   stored copy. the network request carries on and still refreshes it. */
+const NETWORK_TIMEOUT_MS = 4000;
 
 const CFG = self.NODEFLOW_CONFIG || {};
 const LIMITS = Object.assign(
@@ -166,6 +173,9 @@ async function flushQueue() {
 }
 
 self.addEventListener("install", (event) => {
+  /* nothing to wait for: pages always fetch fresh files, so a new worker
+     can take over straight away. */
+  self.skipWaiting();
   event.waitUntil(
     caches
       .open(CACHE_NAME)
@@ -215,29 +225,40 @@ self.addEventListener("fetch", (event) => {
                */
   if (new URL(request.url).origin !== self.location.origin) return;
 
+  const network = fetch(request).then((resp) => {
+    if (resp.ok && resp.type === "basic") {
+      const copy = resp.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    }
+    return resp;
+  });
+  /* keep the worker alive until the fresh copy is stored, even when the
+     visitor was already served the stored one after the timeout. */
+  event.waitUntil(network.catch(() => {}));
+
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
-        .then((resp) => {
-          if (resp.ok && resp.type === "basic") {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return resp;
-        })
-        .catch(async () => {
-          if (cached) return cached;
-          const fallback = await caches.match("./404.html");
-          return (
-            fallback ||
-            new Response("Offline, and this page has not been cached yet.", {
-              status: 503,
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-            })
-          );
-        });
-    }),
+    (async () => {
+      const timeout = new Promise((resolve) =>
+        setTimeout(resolve, NETWORK_TIMEOUT_MS, "timeout"),
+      );
+      try {
+        const first = await Promise.race([network, timeout]);
+        if (first !== "timeout") return first;
+        const cached = await caches.match(request);
+        return cached || (await network);
+      } catch (_) {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        const fallback = await caches.match("./404.html");
+        return (
+          fallback ||
+          new Response("Offline, and this page has not been cached yet.", {
+            status: 503,
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+          })
+        );
+      }
+    })(),
   );
 });
 

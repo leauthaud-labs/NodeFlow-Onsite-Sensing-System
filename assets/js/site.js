@@ -164,8 +164,6 @@
     ["localhost", "127.0.0.1", "::1", ""].indexOf(location.hostname) !== -1 ||
     location.protocol === "file:";
 
-  var updateRequested = false;
-
   function initServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
 
@@ -199,55 +197,8 @@
           };
           window.addEventListener("online", flush);
           if (navigator.onLine) flush();
-
-          function showUpdateBar(worker) {
-            if (byId("update-bar")) return;
-            var bar = document.createElement("div");
-            bar.id = "update-bar";
-            bar.setAttribute("role", "status");
-
-            var msg = document.createElement("span");
-            msg.id = "update-msg";
-            msg.textContent = t(
-              "bar.update",
-              "A new version of this page is available.",
-            );
-            var btn = document.createElement("button");
-            btn.id = "update-btn";
-            btn.type = "button";
-            btn.textContent = t("bar.updateBtn", "Refresh");
-            btn.addEventListener("click", function () {
-              updateRequested = true;
-              worker.postMessage("skip-waiting");
-            });
-
-            bar.appendChild(msg);
-            bar.appendChild(btn);
-            document.body.appendChild(bar);
-          }
-
-          if (reg.waiting) showUpdateBar(reg.waiting);
-
-          reg.addEventListener("updatefound", function () {
-            var nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener("statechange", function () {
-              if (
-                nw.state === "installed" &&
-                navigator.serviceWorker.controller
-              ) {
-                showUpdateBar(nw);
-              }
-            });
-          });
         })
         .catch(function () {});
-
-      navigator.serviceWorker.addEventListener("controllerchange", function () {
-        if (!updateRequested) return;
-        updateRequested = false;
-        window.location.reload();
-      });
     });
   }
 
@@ -269,11 +220,6 @@
         "bar.offline",
         "You are offline. The form still works and your file will download. Research information is sent when you reconnect.",
       );
-    var updateMsg = byId("update-msg");
-    if (updateMsg)
-      updateMsg.textContent = t("bar.update", "A new version of this page is available.");
-    var updateBtn = byId("update-btn");
-    if (updateBtn) updateBtn.textContent = t("bar.updateBtn", "Refresh");
   });
 
   /*  go */

@@ -181,8 +181,8 @@ spreadsheet.
 
 ### Deploying
 
-GitHub Pages publishes from the repository root. Before pushing a change, bump
-`CACHE_NAME` in `sw.js`, or returning visitors keep the old page. The full
+GitHub Pages publishes from the repository root. Visitors get a pushed change
+on their next page load; there is no cache version to bump. The full
 checklist is in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md), and what each
 measurement computes is in [`docs/EQUATIONS.md`](docs/EQUATIONS.md).
 

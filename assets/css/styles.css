@@ -1237,50 +1237,6 @@ body {
   box-shadow: 0 -2px 10px rgba(35, 35, 38, 0.18);
 }
 
-#update-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2100;
-  background: var(--ink);
-  color: var(--gold);
-  font-size: 13px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 11px 16px;
-  box-shadow: 0 2px 10px rgba(35, 35, 38, 0.22);
-}
-
-#update-bar button {
-  background: var(--gold);
-  color: var(--ink);
-  border: none;
-  border-radius: var(--radius-key);
-  padding: 6px 15px;
-  font-size: 13px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  box-shadow: 0 2px 0 #c9a52f;
-  transition:
-    background 0.15s,
-    transform 0.06s,
-    box-shadow 0.06s;
-}
-
-#update-bar button:active {
-  transform: translateY(2px);
-  box-shadow: 0 0 0 #c9a52f;
-}
-
-#update-bar button:hover {
-  background: #fcdd77;
-}
-
 /* ---------- Responsive ---------- */
 
 @media (max-width: 760px) {
@@ -1937,8 +1893,7 @@ body.is-offline .sticky-cta {
 @media print {
   .sticky-cta,
   .skip-link,
-  #offline-bar,
-  #update-bar {
+  #offline-bar {
     display: none !important;
   }
 

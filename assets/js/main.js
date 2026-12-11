@@ -21,7 +21,7 @@ const SENSOR_TYPES = {
       {
         value: "Wetting Front",
         display: "Wetting Front arrival at sensor's depth",
-        tip: "This variable shows when the water has arrived at the depth at which the sensor is positioned.",
+        tip: "This variable shows when the water has arrived at the depth at which the sensor is positioned. This measurement needs two sensors at different depths, at the same location. Ideally, the deeper sensor is located directly below the shallow sensor. You choose the depths you want. Wetting Front tells you how deep the water has reached; Vertical Flow Rate uses the same two sensors to tell you how fast it moved down between them (in cm per hour).",
       },
       {
         value: "Volumetric Soil Moisture",
@@ -31,7 +31,7 @@ const SENSOR_TYPES = {
       {
         value: "Vertical Flow Rate",
         display: "Vertical Flow Rate",
-        tip: "The downward movement of water infiltrating through the soil.",
+        tip: "The downward movement of water infiltrating through the soil. This measurement needs two sensors at different depths, at the same location, with the deeper sensor ideally directly below the shallow one. Wetting Front tells you how deep the water has reached; Vertical Flow Rate uses the same two sensors to tell you how fast it moved down between them (in cm per hour).",
       },
       {
         value: "Total Available Water",
