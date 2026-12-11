@@ -51,6 +51,8 @@
     "info.li1": "What kind of sensor you plan to use",
     "info.li2": "Which variable will be displayed on the LCD screen",
     "info.li3": "How this variable will be visualized",
+    "info.addPorts":
+      "Once you have filled in the section \u201cSensor-Arduino port connection specifications\u201d for one port, you will be able to configure other ports. You can configure up to five ports, changing either the sensor or the soil conditions in which they will live. To do so, click on \u201c+ Add another \u2018Sensor-Arduino port connection specifications\u2019\u201d and another section will appear. Do so until you have configured all your ports.",
     "info.research":
       "Please note that this service is part of an ongoing research project. Before you download, you will be asked for your name, email address and country, and to agree that the configuration you built may be recorded. The project team uses this to see which sensors and settings people actually use, so we know what to improve, and to reach you if there is a problem with a configuration you generated. It goes to a spreadsheet only the project team can open, and it is never sold or used for advertising.",
     "info.researchLink": "Read what is recorded and how to have it removed",
@@ -219,6 +221,8 @@
     "foot.legal":
       "A research and outreach project of UC Agriculture and Natural Resources and UC Santa Cruz.",
     "foot.contactSoon": "Contact details coming soon.",
+    "foot.contactLabel": "Contact us:",
+    "foot.contactLab": "Leauthaud Lab website",
     "foot.copyright": "The NodeFlow project.",
 
     /*  privacy, terms, after-download and 404 pages  */

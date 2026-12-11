@@ -104,19 +104,28 @@ const SENSOR_TYPES = {
         units: "ADC",
       },
       {
+        name: "water_val_min",
+        display: "Water value (min)",
+        label: "Water value: the raw reading with the probe standing in water, shown as 100 % (wet). Typically around 280 on a 5 V board. Measure it, do not assume it.",
+        value: "280",
+        min: "0",
+        max: "1023",
+        units: "ADC",
+      },
+      {
         name: "a",
-        display: "Upper threshold",
-        label: "The upper threshold used to calculate the state of the sensor.",
-        value: "450",
+        display: "Upper threshold (between Very dry and Dry)",
+        label: "Readings above this value show \"Very dry\". Readings between this value and the lower threshold show \"Dry\".",
+        value: "350",
         min: "0",
         max: "1023",
         units: "ADC",
       },
       {
         name: "b",
-        display: "Lower threshold",
-        label: "The lower threshold used to calculate the state of the sensor.",
-        value: "350",
+        display: "Lower threshold (between Dry and Wet)",
+        label: "Readings below this value show \"Wet\". Readings between the upper threshold and this value show \"Dry\".",
+        value: "200",
         min: "0",
         max: "1023",
         units: "ADC",
@@ -503,7 +512,7 @@ const SURVEY_QUESTIONS = [
 const OUTPUT_PARAMS = {
   DF_robot: {
     "Raw Value (ADC)": ["air_val_min"],
-    "Raw Value (%)": ["air_val_max", "water_val"],
+    "Raw Value (%)": ["air_val_max", "water_val_min"],
     "Thresholds": ["a", "b"],
     "Wetting Front": ["shallow", "deep", "threshold"],
     "Volumetric Soil Moisture": ["air_val", "water_val", "FC", "WP"],
@@ -568,6 +577,7 @@ const int   air_val_min_{idx} = {air_val_min};
 const int   air_val_max_{idx} = {air_val_max};
 const int   Vair_{idx}        = {air_val};
 const int   Vwat_{idx}        = {water_val};
+const int   water_val_min_{idx} = {water_val_min};
 const float k_{idx}           = {k};
 float WP_{idx}                = {wp};
 float FC_{idx}                = {fc};
@@ -731,11 +741,11 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
      max is the reading in water. a capacitive probe reads HIGH in air and
      LOW in water, so the span runs downwards: air = 0 %, water = 100 %.
                      */
-  if (air_val_max_{idx} == Vwat_{idx}) {
+  if (air_val_max_{idx} == water_val_min_{idx}) {
     percent = 0;                       /* not calibrated - avoid divide by zero */
   } else {
     percent = (int)constrain(
-      (air_val_max_{idx} - (float)sensorValue_{idx}) * 100.0 / (air_val_max_{idx} - Vwat_{idx}),
+      (air_val_max_{idx} - (float)sensorValue_{idx}) * 100.0 / (air_val_max_{idx} - water_val_min_{idx}),
       0, 100
     );
   }`,

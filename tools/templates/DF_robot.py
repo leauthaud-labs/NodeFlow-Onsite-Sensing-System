@@ -8,15 +8,16 @@ wp = 0.1  # Wilting point: when plants take up all the available water for a giv
 k = 6.1  # k: calibration scaling factor, fitted by matching gravimetric samples to the sensor. The default spreads a typical probe across 0 to about 50 % volumetric water, but it is soil specific and should be calibrated.  # min: 0  max: 10
 air_val_min = 0  # Air value: raw reading in open air  # min: 0  max: 0
 air_val_max = 590  # Air value: raw reading in open air  # min: 0  max: 1023
-a = 450  # The upper threshold used to calculate the state of the sensor.  # min: 0  max: 1023
-b = 350  # The lower threshold used to calculate the state of the sensor.  # min: 0  max: 1023
+water_val_min = 280  # Water value: the raw reading with the probe standing in water, shown as 100 % (wet). Typically around 280 on a 5 V board. Measure it, do not assume it.  # min: 0  max: 1023
+a = 350  # Readings above this value show "Very dry". Readings between this value and the lower threshold show "Dry".  # min: 0  max: 1023
+b = 200  # Readings below this value show "Wet". Readings between the upper threshold and this value show "Dry".  # min: 0  max: 1023
 shallow = 15  # The depth of the sensor closest to the surface.  # min: 0  max: 200
 deep = 40  # The depth of the sensor deepest in the soil.  # min: 0  max: 200
 threshold = 400  # The threshold for the front arrival.  # min: 0  max: 1023
 
 # supported outputs:
 #   - Raw Value (ADC)  # inputs: air_val_min
-#   - Raw Value (%)  # inputs: air_val_max, water_val  # equation: (X-min)/(max-min)*100
+#   - Raw Value (%)  # inputs: air_val_max, water_val_min  # equation: (X-min)/(max-min)*100
 #   - Thresholds  # inputs: a, b  # equation: x > a → 'Too a' x > b → 'v ab' → 'good'
 #   - Wetting Front  # inputs: shallow, deep, threshold
 #   - Volumetric Soil Moisture  # inputs: air_val, water_val, FC, WP  # equation: 1/k*ln(V-water_val)/(air_val-water_val)

@@ -24,6 +24,9 @@
     contactEmail: "REPLACE-ME@example.org",
     contactName: "The NodeFlow project team",
 
+    /* lab website, shown as the contact link in every footer. */
+    contactUrl: "https://sites.google.com/view/leauthaud/lab",
+
     /*
  ---- research submission endpoint
        the Google Apps Script web app that records form submissions.

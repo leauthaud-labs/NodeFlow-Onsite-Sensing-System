@@ -28,7 +28,21 @@
     if (!slots.length) return;
     var email = (CFG.contactEmail || "").trim();
     var usable = email && email.indexOf("@") > 0 && !/example\.org$/i.test(email);
+    var url = (CFG.contactUrl || "").trim();
     slots.forEach(function (slot) {
+      if (url) {
+        var label = document.createElement("span");
+        label.textContent = t("foot.contactLabel", "Contact us:") + " ";
+        var lab = document.createElement("a");
+        lab.href = url;
+        lab.target = "_blank";
+        lab.rel = "noopener";
+        lab.textContent = t("foot.contactLab", "Leauthaud Lab website");
+        slot.textContent = "";
+        slot.appendChild(label);
+        slot.appendChild(lab);
+        return;
+      }
       if (!usable) {
         slot.textContent = t("foot.contactSoon", "Contact details coming soon.");
         return;
