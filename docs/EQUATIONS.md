@@ -9,28 +9,18 @@ template in `assets/js/main.js`, not copied from that template's own comment.
 
 ## The one thing that explains most of the disagreements
 
-**The spreadsheet documents the bare-sensor wiring. The code implements the
-VA-3 adapter.** Both are real, both are Irrometer's, and they need completely
-different arithmetic.
+**The spreadsheet's Watermark tooltip describes Irrometer's calibration of the
+bare sensor. The code reads the VA-3 adapter, which does that calibration
+itself.**
 
-Wire a Watermark 200SS straight to an analog pin through a series resistor and
-you have to do the work yourself: measure resistance with a voltage divider,
-then run a calibration curve to get tension, with a temperature correction
-term. Irrometer publishes all of that. That is what the `Rx*(Vs-A1)/A1` cell
-and the `-3.213R - 4.093` tooltip describe, and they are correct for that
-wiring.
+The `-3.213R - 4.093` tooltip is Irrometer's curve from resistance to tension.
+The **200SS-VA3** runs it internally: the adapter does the excitation, the
+resistance measurement and the calibration, and hands out a voltage
+proportional to tension: **0.01176 volts per centibar, 0 to 239 kPa across 0 to
+2.8 V**. The only arithmetic left in the sketch is a division. The adapter never
+exposes resistance, so there is no resistance measurement in this system.
 
-Put a **200SS-VA3** between the sensor and the board and none of it runs. The
-adapter does the excitation, the resistance measurement and the calibration
-internally, and hands out a voltage proportional to tension: **0.01176 volts
-per centibar, 0 to 239 kPa across 0 to 2.8 V**. The only arithmetic left is a division.
-The adapter never exposes resistance at all, so there is no `Rx` and no divider
-in the sketch.
-
-The system this generator targets uses the VA-3. So where the sheet and the
-code disagree about the Watermark, neither is wrong; they are describing
-different hardware. The sheet is documenting the path this project does not
-take.
+The Watermark and the 200TS connect only through the adapter.
 
 ## Where each number comes from
 
@@ -40,8 +30,7 @@ take.
 | Five minute update per channel, 500 ms power-up | `documentation/va3.pdf`, Operation and Power | **confirmed.** "the adapter will update each sensor channel on a five minute reading interval", `UPDATE RATE: 5 minutes`, `POWER UP TIME: 500ms` |
 | Temperature channel scaled 0.49 to 2.8 VDC for 20 to 132 F (-6 to 56 C) | `documentation/va3.pdf`, Output Scaling | **confirmed** |
 | `degF = 48.48 * (V - 0.49) + 20` | derived from the range endpoints | **the datasheet contradicts itself here.** It prints the slope as `50.68` but states the range as 20 to 132 F across 0.49 to 2.8 V. Those disagree: (132 - 20) / (2.8 - 0.49) = 48.48 exactly, while 50.68 would put full scale at 137.1 F. The code uses 48.48, which matches the stated range. **Ask Irrometer before changing it**; adopting 50.68 would read about 5 F high at the top of the scale |
-| `R = Rx * (Vs - A1) / A1`, with `Rx` = 10 kOhm | `documentation/reading4.png` and `reading8.png`, and Fig. 2 which shows R1 = 10K | manufacturer published, **bare-sensor wiring only** |
-| `kPa = (-3.213R - 4.093) / (1 - 0.009733R - 0.01205T)` | Shock 1998, `documentation/reading5.png`, the 1 to 8 kOhm segment | published, **bare-sensor wiring only** |
+| `kPa = (-3.213R - 4.093) / (1 - 0.009733R - 0.01205T)` | Shock 1998, `documentation/reading5.png`, the 1 to 8 kOhm segment | published; the VA-3 does this internally, not used in the sketch |
 | Full three-segment Watermark curve with `tempD = 1.00 + 0.018 * (TC - 24)` | `documentation/reading6.png` | manufacturer published, not used here |
 | 200TS resistance-to-temperature relationship | `documentation/temp.pdf` | **there is no published equation.** The datasheet says the relationship "is constant and built into the reading devices that are used to interrogate the sensor". The 200TS is a precision thermistor, accuracy +-0.2 C. So the temperature arithmetic belongs to the VA-3, not to the sensor |
 | Capacitive probe output 0 to 2.9 VDC, supply 3.3 to 5.5 VDC | `documentation/dfrobot_specs.png` | **confirmed.** On a 5 V reference that caps the raw reading at about 593 counts, which is worth knowing when calibrating: an air reading near 590 is the ceiling, not a fault |
@@ -82,9 +71,8 @@ needs calibrating per soil.
 
 | Measurement | What the code computes | Sheet's `equation` cell | Verdict |
 |---|---|---|---|
-| Raw value (Resistance) | `kPa`, the adapter's own tension figure | `Rx*(Vs-A1)/A1` | correct for a bare sensor, but the VA-3 never exposes resistance. The measurement name promises something this hardware cannot give |
 | Raw Value (%) | `(dry_kPa - kPa) * 100 / (dry_kPa - wet_kPa)`, clamped, 0 if uncalibrated | `(X-min)/(max-min)*100` | different quantity: the code works in tension, not raw counts. Low tension means wet, so the span runs downwards |
-| Tension (kPa) | `V / 0.01176`, clamped 0 to 239 | *(blank; the tooltip gives the resistance curve)* | the tooltip's `-3.213R - 4.093` is the bare-sensor equation and does not run here. The VA-3 has already done it |
+| Tension (kPa) | `V / 0.01176`, clamped 0 to 239 | *(blank; the tooltip gives the resistance curve)* | the tooltip's `-3.213R - 4.093` is the calibration the VA-3 runs internally, so it does not run in the sketch |
 | Management Thresholds | `kPa >= thr_high` gives 0 (dry, stressed); `kPa > thr_low` gives 50 (irrigation range); otherwise 100 (saturation) | *(blank)* | code fills a gap |
 
 ## Irrometer 200TS soil temperature
@@ -136,39 +124,14 @@ combined sensor type, but it surprises people.
   grower switching on should expect the first sweep to be current and later
   channels to lag by up to five minutes.
 
-## Wiring: with the adapter, or straight to the board
+## Wiring: through the adapter
 
-Both are now supported, chosen per sensor with a **Connection** parameter.
-
-**Through the 200SS-VA3.** The adapter does the excitation, the resistance
-measurement and the calibration, and outputs 0.01176 V per centibar. The sketch
-divides. Up to three Watermarks and one temperature probe share a single analog
-port, which is how you fit more than five sensors on the board.
-
-**Direct to the Arduino.** The sketch does the work Irrometer's guide describes:
-a 10 kOhm series resistor, pseudo-AC excitation on two digital pins that swap
-polarity between readings, the measurement taken inside 100 microseconds, and
-the resistance converted with the published three-segment calibration including
-the `tempD` temperature term. Resistance is genuine on this path, so
-`Raw value (Resistance)` finally reports what its name says.
-
-Two constraints, both from the manufacturer documentation:
-
-- **One direct sensor per board.** Wet soil conducts between bare sensors, so
-  two of them read partly through each other and the electrodes corrode.
-  Isolating more than one needs a multiplexer this sketch does not drive. The
-  form refuses to generate a second direct block.
-- **The excitation pins are D2 and D3**, the two the LCD keypad shield leaves
-  free. D4 to D10 belong to the display, D0 and D1 to the serial port.
-
-The one part of the direct path that is **not** from a datasheet is the
-thermistor conversion for a bare 200TS. Irrometer does not publish the
-resistance-to-temperature curve; the datasheet says it is built into their
-reading devices. The sketch uses the beta equation with `therm_r25` and
-`therm_beta` exposed as parameters, defaulted to a generic 10 kOhm NTC. Those
-two numbers are assumptions and are labelled as such in the form. Resistance on
-that path is measured and trustworthy; the temperature derived from it is only
-as good as those constants.
+The Watermark and the 200TS connect through the 200SS-VA3. The adapter does the
+excitation, the resistance measurement and the calibration, and outputs
+0.01176 V per centibar. The sketch divides. One adapter takes up to three
+Watermarks and one temperature probe, but each has its own output wire and so
+needs its own analog port: the board still reads five sensors at most, one per
+port A1 to A5.
 
 ## Ports
 
@@ -207,9 +170,9 @@ kPa and rewriting it as a percentage would be a different measurement:
 
 - **Tension in kPa** runs the other way by nature: 0 kPa is saturated, 239 kPa
   is very dry. Rather than falsify it, line 2 of the display now names the
-  state, so the screen reads `A2 WM200SS 34 kPa` over `OK irrigate`. It used to
+  state, so the screen reads `A2 WM 34 kPa` over `OK irrigate`. It used to
   leave that line blank.
-- **Resistance, temperature and the raw ADC count** report what the sensor
+- **Temperature and the raw ADC count** report what the sensor
   produced. The capacitive probe reads high in air, which is a property of the
   probe, not a choice this tool makes.
 

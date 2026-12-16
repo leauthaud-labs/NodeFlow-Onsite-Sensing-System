@@ -46,11 +46,7 @@
     "info.guidePending": "The printable guide is being prepared.",
     "info.p2": "Videos on how to use the device are still to be added.",
     "info.p3":
-      "To generate the code for your NodeFlow On-site device, you will select the following for each port you plan to use (for example A1, A2, A3):",
-    "info.portNote": "Please note that you can only connect one type of sensor to each port.",
-    "info.li1": "What kind of sensor you plan to use",
-    "info.li2": "Which variable will be displayed on the LCD screen",
-    "info.li3": "How this variable will be visualized",
+      "To generate the code for your NodeFlow On-site device, you fill in one section for each port you plan to use (for example A1, A2, A3). In each section you choose three things: the sensor connected to that port, the measurement shown on the LCD screen, and how that measurement is shown. Each port can only have one sensor.",
     "info.addPorts":
       "Once you have filled in the section \u201cSensor-Arduino port connection specifications\u201d for one port, you will be able to configure other ports. You can configure up to five ports, changing either the sensor or the soil conditions in which they will live. To do so, click on \u201c+ Add another \u2018Sensor-Arduino port connection specifications\u2019\u201d and another section will appear. Do so until you have configured all your ports.",
     "info.research":
@@ -94,7 +90,7 @@
       "The information listed below is necessary to configure your NodeFlow On-site. Please fill in each case to the best of your knowledge.",
     "form.calHintTitle": "Calibration values.",
     "form.calHint":
-      "If you don't know these numbers yet: generate a code with the output \"Raw Sensor Value (bits)\" for this sensor first, read the value shown with the probe held in open air, then with the probe submerged in water, and enter those two numbers here.",
+      "If you don't know these numbers yet: generate a code with the output \"Raw Sensor Value (ADC)\" for this sensor first, read the value shown with the probe held in open air, then with the probe submerged in water, and enter those two numbers here.",
     "form.parameter": "Parameter",
     "form.value": "Value",
     "form.units": "Units",
@@ -188,6 +184,8 @@
       "Some required values are still empty. The fields that need filling in are outlined in red.",
     "msg.samePort":
       "The soil temperature sensor and the Watermark cannot share the same port ({port}). Pick a different port for the temperature sensor.",
+    "msg.tempPortTaken":
+      "Port {port} is chosen for the soil temperature sensor, but another sensor block also uses {port}. One port can only read one sensor. Choose a different port for one of them.",
     "msg.needTempPort":
       "This sensor uses two probes. Choose the port your soil temperature sensor is plugged into.",
     "msg.needDeepSensor":
@@ -203,9 +201,7 @@
       "Your configuration is too large to record, so it was not sent. Your file downloaded normally.",
     "msg.portsDuplicate": "Port{s} {ports} used in more than one block. Each port must be unique.",
     "msg.portsFull":
-      "All five analog ports (A1 to A5) are in use. A 200SS-VA3 adapter carries three Watermarks and a temperature probe on a single port, which is how you fit more sensors on this board.",
-    "msg.oneDirectOnly":
-      "Only one sensor can be wired straight to the Arduino ({ports} are both set to direct). Wet soil conducts between bare sensors, so two of them read partly through each other and the electrodes corrode. Use a 200SS-VA3 adapter for the others.",
+      "All five analog ports (A1 to A5) are in use. This board reads up to five sensors, one per port. Sensors on a 200SS-VA3 adapter each still need their own port. For more sensors, use a second device.",
     "msg.offline":
       "You are offline. The form still works and your file will download. Research information is sent when you reconnect.",
     "msg.update": "A new version of this page is available.",
@@ -346,7 +342,7 @@
       "Press the upload arrow. When the Arduino IDE says <em>Done uploading</em>, the display starts showing readings.",
     "next.s4h": "Read the screen",
     "next.s4p":
-      "The top line of the Arduino screen shows the port number, the abbreviated sensor name and the value, like <code>A2 WM200SS 34 kPa</code>. The bottom line shows the bar, state or warning you chose. Press the board's left and right buttons to step through your sensors. The backlight goes out after five minutes without a button press; any button wakes it.",
+      "The top line of the Arduino screen shows the port number, the abbreviated sensor name and the value, like <code>A2 WM 34 kPa</code>. The bottom line shows the bar, state or warning you chose. Press the board's left and right buttons to step through your sensors. The backlight goes out after five minutes without a button press; any button wakes it.",
     "next.s4p2":
       "Some choices leave the bottom line blank, and that is normal. <em>Raw value</em>, <em>Transformed Raw Value (%)</em> and <em>Temperature</em> put everything on the top line. <em>No visualization</em> goes further: the sensor is still read, but nothing about it appears on the screen at all. If you want the bottom line used, choose a visualization that draws there, such as <em>Percentage bar</em> or one of the <em>State</em> options.",
     "next.s4p3":
@@ -357,7 +353,7 @@
       "Near one corner of the LCD board there is a small blue box with a screw slot in the middle. That is the contrast dial. Turn it slowly with a small screwdriver until the text appears. A new board is often set to full contrast, which shows a row of solid blocks, or to none, which shows nothing at all.",
     "next.q2": "A port reads <code>No Sensor</code>",
     "next.a2":
-      "Nothing is detected on that pin. Check the wiring at both ends. On a Watermark going through the 200SS-VA3 adapter, remember the adapter refreshes each channel every five minutes and holds the previous value in between, so give it time after powering up.",
+      "Nothing is detected on that pin. Check the wiring at both ends. On a Watermark going through the 200SS-VA3 adapter: the adapter gives a reading about half a second after it is switched on, so there is no need to wait after plugging in. But if you connect or reconnect a sensor while the device is already on, the adapter only notices it at its next update, up to five minutes later. To check straight away, unplug the power and plug it back in.",
     "next.q3": "The percentage looks backwards",
     "next.a3":
       "Higher percentages always mean wetter soil, in every measurement except the raw reading, which reports the sensor faithfully. If a capacitive probe reads backwards, your air and water calibration values are probably swapped. Generate a file with the raw value as the measurement, note the reading in open air and in water, then put those two numbers back into the form.",

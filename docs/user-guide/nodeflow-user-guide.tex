@@ -1,0 +1,1321 @@
+\documentclass[11pt,letterpaper]{article}
+
+% deliberately minimal. only geometry, xcolor and hyperref are needed, and all
+% three ship with every latex distribution including basictex. the boxes and
+% the screen mock-up below are built from core latex so nothing has to be
+% installed with tlmgr before this will build.
+%
+% build:  pdflatex nodeflow-user-guide.tex   (run twice for the contents page)
+%         then copy the pdf to assets/docs/nodeflow-user-guide.pdf
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{xcolor}
+\usepackage{longtable,array,amsmath,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,decorations.pathmorphing,arrows.meta,patterns}
+\graphicspath{{images/}{../../assets/img/}}
+\usepackage[hidelinks]{hyperref}
+% let long links break at any character so none runs off the page
+\makeatletter\g@addto@macro{\UrlBreaks}{\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\/\do\-\do\.\do\_}\makeatother
+
+\definecolor{leaf}{HTML}{64791F}
+\definecolor{olive}{HTML}{5F560F}
+\definecolor{ink}{HTML}{232326}
+\definecolor{paper}{HTML}{F3F1DF}
+\definecolor{warn}{HTML}{A33B1F}
+
+% paragraphs separated by space rather than indented
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.7\baselineskip}
+
+% a boxed note, built from core latex
+\newsavebox{\nfbox}
+\newenvironment{note}
+  {\par\medskip\noindent
+   \begin{lrbox}{\nfbox}\begin{minipage}{0.94\linewidth}\vspace{2pt}\setlength{\parskip}{0.5\baselineskip}}
+  {\vspace{2pt}\end{minipage}\end{lrbox}%
+   \fcolorbox{leaf}{paper}{\usebox{\nfbox}}\par\medskip}
+
+\newenvironment{caution}
+  {\par\medskip\noindent
+   \begin{lrbox}{\nfbox}\begin{minipage}{0.94\linewidth}\vspace{2pt}\setlength{\parskip}{0.5\baselineskip}}
+  {\vspace{2pt}\end{minipage}\end{lrbox}%
+   \fcolorbox{warn}{white}{\usebox{\nfbox}}\par\medskip}
+
+% a diagram drawn in the document, with a short caption underneath
+\newcommand{\figcaption}[1]{\\[4pt]{\small\emph{#1}}}
+
+% the name: NodeFlow with "On-site" as a subscript
+% one photo, or two side by side, each with a short caption underneath
+\newcommand{\photo}[3]{%
+  \par\begin{center}\includegraphics[width=#2\linewidth,height=6.5cm,keepaspectratio]{#1}\\[3pt]
+  {\small\emph{#3}}\end{center}}
+\newcommand{\twophotos}[4]{%
+  \par\begin{center}
+  \begin{minipage}[b]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{#1}\\[3pt]{\small\emph{#2}}
+  \end{minipage}\hfill
+  \begin{minipage}[b]{0.48\linewidth}\centering
+    \includegraphics[width=\linewidth,height=5cm,keepaspectratio]{#3}\\[3pt]{\small\emph{#4}}
+  \end{minipage}
+  \end{center}}
+\newcommand{\nf}{NodeFlow\textsubscript{On-site}}
+\newcommand{\screen}[2]{%
+  \begin{center}\ttfamily\small
+  \fcolorbox{ink}{paper}{\parbox{7cm}{\centering #1\\#2}}
+  \end{center}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{-0.8cm}
+\includegraphics[height=2.6cm]{nodeflow-logo}\par
+\vspace{0.4cm}
+{\fontsize{40}{48}\selectfont\bfseries NodeFlow\textsubscript{\fontsize{24}{28}\selectfont On-site}\par}
+\vspace{0.8cm}
+{\huge Sensing System\par}
+\vspace{1.0cm}
+{\LARGE A guide to building your own soil sensor system\par}
+\vspace{2.4cm}
+\includegraphics[width=0.45\linewidth,height=5.8cm,keepaspectratio]{screen-reading}\par
+\vfill
+{\normalsize A research and outreach project of\par}
+\vspace{0.5cm}
+\includegraphics[height=0.95cm]{ucanr-logo}\hspace{1.2cm}%
+\includegraphics[height=1.25cm]{ucsc-logo}\par
+\vspace{0.7cm}
+{\small Version 2, December 2026\par}
+\vspace{0.15cm}
+{\footnotesize This guide may change in the future. The latest version is on the code generator website.\par}
+\end{titlepage}
+
+\pagestyle{plain}
+\tableofcontents
+\newpage
+
+% =====================================================================
+\section{Before you start}
+
+This guide takes you from a computer with nothing installed to a working soil
+sensor showing readings on a small screen. You do not need to know how to
+program. You will not write a single line of code.
+
+This guide may be updated as the system changes. The latest version is always
+linked from the code generator website (section~\ref{sec:form}).
+
+\subsection{\texorpdfstring{\nf{}}{NodeFlow On-site} sensing system configurations}
+
+\nf{} can be used in two configurations.
+
+\textbf{A ``plug and play'' device that fits in your pocket.} Your sensors are
+placed in different parts of your fields and farm. You walk around, plug the
+sensors into your reading device, choose the matching ports and read the
+screen. If you have more than five different sensor and calibration choices,
+you will need two reading devices, because the Arduino board only has five
+ports for sensors.
+
+
+\textbf{A fixed station with up to five sensors attached.} The device stays in
+one place. You can put it in a waterproof electrical box and drill holes with
+cable glands so the sensor wires can come out. If you have several sensing
+stations (for example, in different fields), you need one device at each
+station.
+
+
+\subsubsection*{What you need}
+
+\begin{itemize}
+  \item An Arduino Uno R3 board.
+  \item A 16 by 2 LCD display board, sold as an \emph{LCD keypad shield},
+        which presses onto the Arduino. The rest of this guide calls it the
+        LCD board.
+  \item At least one sensor. The system reads three kinds, listed in
+        section~\ref{sec:sensors}.
+  \item A USB B to USB A cable, the square-ended kind that comes with most
+        printers. It must carry data, not only power. If your computer does
+        not notice the board when you plug it in, the cable is the first thing
+        to suspect.
+  \item A USB-C hub or adapter, if your computer only has USB-C ports. This
+        is common on Mac computers. The Arduino's cable ends in a regular
+        (USB A) plug, so without an adapter you cannot connect the board to
+        program it.
+  \item A computer running Windows, macOS or Linux.
+  \item Power. USB is enough on a bench. For a field, read section~\ref{sec:power}.
+  \item Basic tools for the wiring: wire cutters, wire strippers, a crimping
+        tool and, possibly, electrical tape.
+\end{itemize}
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item Arduino Uno R3: \url{https://www.amazon.com/dp/B008GRTSV6}
+  \item LCD keypad shield (DFRobot): \url{https://www.digikey.com/en/products/detail/dfrobot/DFR0009/7597118}
+  \item USB A to USB B cable, 1 ft: \url{https://www.amazon.com/dp/B000E5BKQE}
+  \item USB A to USB B cable, 6.6 ft: \url{https://www.amazon.com/dp/B012V563B6}
+  \item USB-C hub adapter (for computers with only USB-C ports): \url{https://www.amazon.com/dp/B0BR3M8XHK}
+\end{itemize}
+
+\textbf{Depending on your sensors, you will also need:}
+
+\begin{itemize}
+  \item \textbf{Capacitive soil moisture sensor (DFRobot):} nothing extra. Its
+        cable plugs straight onto the three pins of a port on the LCD board.
+  \item \textbf{Irrometer Watermark 200SS or 200TS temperature sensor:}
+        \begin{itemize}
+          \item A \textbf{200SS-VA3 adapter}. This is required: the Watermark
+                and the 200TS only connect to the board through it. One
+                adapter takes up to three Watermarks and one temperature
+                sensor.
+          \item \textbf{Jumper wires}, to connect the adapter's wires to the
+                pins on the LCD board (5V, GND and one S pin per sensor).
+                \textbf{Or}, for a firmer connection, a \textbf{Dupont
+                connector kit}: you crimp a plug onto the end of each adapter
+                wire, and it pushes straight onto the pin. This needs a
+                crimping tool for Dupont pins.
+          \item \textbf{Lever connectors (such as Wago)}, to join or extend
+                wires without soldering. Use the \textbf{waterproof} kind for
+                joints outdoors or in a fixed station.
+        \end{itemize}
+\end{itemize}
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item 200SS-VA3 adapter: \url{https://www.irrigation-mart.com/itemdetail/TEN-200SS-VA3}
+  \item Jumper wires: \url{https://www.amazon.com/dp/B01EV70C78}
+  \item Dupont connector kit (optional, instead of jumper wires): \url{https://www.amazon.com/dp/B08X6C7PZM}
+  \item Lever connectors, assorted sizes: \url{https://www.amazon.com/dp/B09CKDWK4Q}
+  \item Lever connectors, waterproof: \url{https://www.amazon.com/dp/B0BKJS96V4}
+\end{itemize}
+
+\twophotos{arduino-uno}{The Arduino Uno R3 board.}{lcd-shield}{The LCD keypad shield (the LCD board).}
+
+
+\subsection{How long it takes}
+
+Understanding how to use the device will take most of your time. You need to
+understand:
+
+\begin{itemize}
+  \item the two configurations (plug and play portable device, or fixed station);
+  \item the different sensor options you have;
+  \item the different reading options you have;
+  \item which sensors you want to install, and how many stations you want to
+        set up (one station can have sensors at several depths).
+\end{itemize}
+
+This can take from one hour to one day, depending on what you already know
+about measuring soil water with capacitive soil moisture sensors or
+tensiometers.
+
+Then you will need to buy the parts to build your device. This can take one to
+three hours, and orders can take some time to arrive.
+
+Count about one to two hours for your first configuration, just in case. Once
+you know the system, updating your code for new sensors, new soil conditions or
+different reading options takes about 20 minutes.
+
+Finally, depending on your settings, you may need extra time to measure some
+values. Some are easy to get, such as what the capacitive sensor reads in air
+and in water. Others take longer: the value called \emph{k}, used for
+volumetric soil moisture and total available water, needs a full calibration,
+and field capacity and wilting point are often measured by an analytical lab.
+
+\subsubsection*{Recommendations}
+
+\textbf{Start small and simple,} and add complexity as you learn how the system
+works in your soil.
+
+\textbf{The Watermark is more expensive but easier to use.} The easiest setting
+is \emph{Management thresholds}: you only need to know your general soil
+texture.
+
+\textbf{The DFRobot capacitive sensor is cheaper,} so you can install many of
+them without significant cost, but it is not as easy to use as the Watermark
+200SS. First learn how it responds to your soil using \emph{Raw Sensor Value}
+(ADC or \%). Put the sensor in soil you consider to have different water
+status, and compare the reading with how you judge the soil. Note it down and
+repeat several times. You will then be able to interpret the value for this
+soil. If you have several soil types (such as sandy and loamy), the sensor
+reacts differently in each, so repeat this for each one.
+
+Then the easiest setting is \emph{Management thresholds}. You choose two
+values: the reading at which your soil goes from ``very dry'' to ``dry'', and
+the reading at which it goes from ``dry'' to ``wet'', based on your tests. Once
+the system is installed, you would typically irrigate when the screen shows
+``dry'', and stop when most of the sensors in that field show ``wet''.
+
+\textbf{You can also use one Watermark to set up the cheaper sensors.} Because
+Watermarks are more precise but more expensive, you may want to buy one and
+calibrate the DFRobot sensors against it. Place a DFRobot sensor in the same
+soil conditions, record both readings, and set the DFRobot's thresholds to
+match the Watermark's. Note that the link between tension and soil moisture is
+not simple, so for one Watermark reading, soil moisture (and the DFRobot
+reading) can vary.
+
+\subsection{How much it costs}
+
+These were the prices at the shops linked in this guide in December 2026.*
+
+\begin{center}
+\begin{tabular}{>{\raggedright}p{8.2cm} >{\raggedright\arraybackslash}p{5.6cm}}
+\hline
+\textbf{Part} & \textbf{Price*} \\
+\hline
+\multicolumn{2}{l}{\emph{The sensing device}} \\
+Arduino Uno R3 board & \$27.60 \\
+LCD keypad shield & \$9.90 \\
+USB A to USB B cable & \$6.70 (1 ft) or \$8.32 (6.6 ft) \\
+USB-C hub adapter (only if your computer has only USB-C ports) & \$11.99 \\
+9 V batteries, pack of 8 & \$12.69 \\
+Round plug (barrel jack) connectors, pack of 6 & \$5.99 \\
+USB power bank & \$23.74 (10,000 mAh) or \$37.24 (20,000 mAh) \\
+\hline
+\multicolumn{2}{l}{\emph{Sensors}} \\
+DFRobot capacitive soil moisture sensor (SEN0308) & \$14.90 \\
+SunFounder capacitive soil moisture sensor & \$8.77 \\
+Irrometer Watermark 200SS (5 ft cable) & \$46.53 \\
+Irrometer 200SS-VA3 adapter & \$53.56 \\
+Irrometer 200TS soil temperature sensor & \$34.65 (Selectum) or \$35.10 (MegaDepot) \\
+\hline
+\multicolumn{2}{l}{\emph{Wiring (Watermark and 200TS only)}} \\
+Jumper wires, pack & \$6.28 \\
+Dupont connector kit (optional, instead of jumper wires) & \$15.85 \\
+Lever connectors, assorted sizes, 50 pieces & \$9.99 \\
+Lever connectors, waterproof, 3-way, 30 pieces & \$9.99 \\
+\hline
+\end{tabular}
+\end{center}
+
+{\small *Prices change over time and can go up or down. They may also be
+different at another shop or website.}
+
+Selectum asks for a minimum order of \$100 for Irrometer products.
+
+% =====================================================================
+\section{Planning your installation}
+\label{sec:planning}
+
+First look at how many crops and how many soil types you have.
+
+Then decide how many sensor stations to install. A \emph{station} is a
+location where you measure soil water status, at several depths or in
+different ways. Typically you would install at least two stations in a field,
+in different sections.
+
+\textbf{If your soil varies,} decide which soil you want to manage your
+irrigation by. Irrigating by the soil that drains the most makes sure
+everything gets enough water. Measuring the soil that holds water best may
+leave some parts of the field under-watered. In the same way, if several crops
+are irrigated at the same time, decide which crop to follow: the most
+demanding, the least demanding, or an average.
+
+\textbf{For each station, decide how many depths to measure.} Typically two
+depths are used for annual crops (20 and 40 cm), and three for perennials (40,
+60 and 80 cm, or 30, 60 and 90 cm). This lets you follow the water status
+throughout the root zone.
+
+\textbf{Choose your sensors.} For the Watermark, follow a step-by-step
+installation guide. Irrometer, the company that makes it, hosts one from a
+university extension service on its website:
+\url{https://www.irrometer.com/pdf/ext/MSU%20EXT%20Watermark%20Installation%20Procedures.pdf}
+
+\textbf{For the DFRobot sensor, make sure the soil is in good contact with the
+sensor.} It only senses a small area around itself (probably a couple of
+centimetres), so you are measuring just a small portion of soil around the
+sensor.
+
+The top 10 cm of soil can give very different readings, because it is tilled
+and disturbed by gophers and other animals. Readings also change if a sensor
+ends up in a soil crack. This is why it is always better to have several
+stations in the same field. If they read very differently, try to understand
+why: is it the sensor, the crop, or the installation? For installation advice,
+you can contact us.
+
+\begin{caution}
+\textbf{Do not put the DFRobot probe in water past the marked line.} Without
+the plastic protective cover, the electronics will not have much protection,
+and we do not yet know how well they hold up in soils that are irrigated
+regularly. If your soil is very wet much of the time, the risk of the circuit
+failing is probably higher. You can insert the probe at different depths. We
+are studying different coatings to protect this sensor: please contact us if
+you would like to help improve it.
+\end{caution}
+
+% =====================================================================
+\section{Installing the Arduino IDE}
+
+The Arduino IDE is the free program that copies your file onto the board. You
+install it once.
+
+\begin{enumerate}
+  \item Open \url{https://www.arduino.cc/en/software} in a web browser.
+  \item Download the version for your operating system. On Windows choose the
+        installer rather than the app from the Microsoft Store, because the
+        installer also sets up the drivers the board needs.
+  \item Run the file you downloaded and accept the default options. On Windows
+        it will ask permission to install device drivers. Say yes to each one.
+        On macOS, drag the Arduino icon into your Applications folder.
+  \item Open the Arduino IDE once, so it can finish setting itself up.
+\end{enumerate}
+
+\photo{arduino-ide}{0.85}{The Arduino IDE when it first opens.}
+
+\begin{note}
+On macOS the first time you open it you may see a message saying the app cannot
+be checked for malicious software. Open System Settings, go to Privacy and
+Security, scroll down, and click Open Anyway.
+\end{note}
+
+\subsection{Checking the board is seen}
+
+Plug the Arduino into your computer with the USB cable. A small light on the
+board should come on.
+
+In the Arduino IDE:
+
+\begin{enumerate}
+  \item Open the \textbf{Tools} menu.
+  \item Point at \textbf{Board} and choose \textbf{Arduino Uno}. On some
+        versions of the Arduino IDE it sits one level deeper, under
+        \textbf{Tools} $\rightarrow$ \textbf{Board} $\rightarrow$
+        \textbf{Arduino AVR Boards} $\rightarrow$ \textbf{Arduino Uno}.
+  \item Point at \textbf{Port}. You should see an entry that appeared when you
+        plugged the board in. On Windows it looks like \texttt{COM3}. On macOS
+        it looks like \texttt{/dev/cu.usbmodem} followed by some numbers.
+        Choose it.
+\end{enumerate}
+
+\begin{caution}
+If no new port appears, work through these in order: try a different USB cable,
+try a different USB socket, and on Windows check that the driver installed. A
+cable that only carries power is by far the most common cause.
+\end{caution}
+
+% =====================================================================
+\section{Wiring your sensors}
+
+\subsection{Putting the LCD board on the Arduino}
+
+\photo{uno-and-shield}{0.9}{The Arduino (left) and the LCD board (right), before putting them together.}
+
+Line up the pins on the underside of the LCD board with the sockets along the
+edges of the Arduino, then press down firmly until the LCD board sits flat.
+Check that no pin is bent or outside its socket.
+
+\twophotos{stacked-side}{Pressed together, seen from the side.}{stacked-front}{Pressed together, seen from the front.}
+
+\subsection{Which pins you can use}
+
+The LCD board covers most of the Arduino. What it leaves you is:
+
+\begin{itemize}
+  \item \textbf{A1 to A5} for sensors. Five ports.
+  \item \textbf{A0} is taken by the buttons on the LCD board. Do not use it.
+\end{itemize}
+
+\subsection{The sensors this system reads}
+\label{sec:sensors}
+
+\subsubsection*{Capacitive soil moisture probe}
+
+\twophotos{dfrobot-sensor}{DFRobot waterproof capacitive soil moisture sensor.}{capacitive-sensor-v12}{Another capacitive soil moisture sensor (v1.2).}
+
+A low cost probe, such as the DFRobot SEN0308, with three wires. Red goes to
+5V, black goes to GND, and the yellow signal wire goes to one of A1 to A5. It
+needs no adapter.
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item DFRobot capacitive soil moisture sensor:
+        \url{https://www.dfrobot.com/product-2054.html}
+  \item Another option, SunFounder capacitive soil moisture sensor:
+        \url{https://www.digikey.com/en/products/detail/sunfounder/ST0160/22116813}
+\end{itemize}
+\photo{sensor-plugged-in}{0.5}{A sensor plugged into the LCD board: the plug sits on the GND, 5V and S pins of one port.}
+
+This probe reads \emph{high in dry soil and low in wet soil}.
+
+\subsubsection*{Irrometer Watermark 200SS}
+
+\photo{watermark-200ss}{0.3}{The Irrometer Watermark 200SS soil moisture sensor.}
+
+Measures how hard a plant has to pull to get water out of the soil, which is
+called soil water tension and is reported in kPa. A low number means wet soil.
+A high number means dry soil.
+
+It connects to the board through a 200SS-VA3 adapter (section~\ref{sec:va3wiring}).
+One adapter takes up to three Watermarks and one temperature sensor. Each of
+them still needs its own port on the Arduino (A1 to A5), so one board can read,
+for example, a full adapter (three Watermarks and one temperature sensor, using
+four ports) plus one more sensor on the fifth port. For more than five sensors,
+use a second device.
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item Irrometer Watermark 200SS: \url{https://selectumllc.com/i/irrometer-200ss-5}
+  \item 200SS-VA3 adapter: \url{https://www.irrigation-mart.com/itemdetail/TEN-200SS-VA3}.
+        It comes as a bare circuit board with screw terminals, or as a
+        covered, weatherproof version with coloured wires that is made for
+        field conditions. \textbf{For use in a field, look specifically for the
+        covered version.} Yours may look different from the pictures
+        (section~\ref{sec:va3wiring}).
+\end{itemize}
+
+\begin{note}
+\textbf{When the adapter's readings update.} The adapter takes a fresh reading
+as soon as it is switched on, then updates each sensor every five minutes and
+shows the last value in between. So when you plug the device in to take a
+reading, the first reading is current. If the device stays on, a change in the
+soil can take up to five minutes to show. If you are using this to decide when
+to stop irrigating, keep this in mind. The same goes for a sensor you connect
+while the device is on: it shows up at the next update. To get a fresh reading
+straight away, unplug the power and plug it back in.
+\end{note}
+
+\subsubsection*{Irrometer 200TS soil temperature sensor}
+
+\photo{temp-200ts}{0.4}{The Irrometer 200TS soil temperature sensor.}
+
+Measures soil temperature. It connects through a 200SS-VA3 adapter, on its own
+or together with Watermark sensors.
+
+Watermarks are sensitive to temperature: the same soil water status gives
+different readings at different temperatures. This is why it is generally
+recommended to combine a soil temperature sensor with the Watermarks. The
+200SS-VA3 adapter automatically corrects the readings for temperature, using a
+built-in calibration curve.
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item Selectum: \url{https://selectumllc.com/i/irrometer-200ts}
+  \item Another option, MegaDepot: \url{https://megadepot.com/product/irrometer-200ts-temperature-sensor-with-15-wire-lead}
+\end{itemize}
+
+\subsubsection*{Which option to choose in the form}
+
+The form's sensor list has three Irrometer options. They all read the sensors
+through the 200SS-VA3 adapter. Each block shows one measurement on one port.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{>{\raggedright}p{3.6cm} >{\raggedright}p{5.2cm} >{\raggedright\arraybackslash}p{5.8cm}}
+\hline
+\textbf{Option in the form} & \textbf{What it can show} & \textbf{When to use it} \\
+\hline
+\endhead
+Irrometer Watermark (200SS) & Tension (kPa), a percentage, or the management
+states (Saturation, Irrigation range, Dry plant stress). & For each Watermark
+on the adapter. If a 200TS is on the adapter's TEMP terminals, the adapter
+still corrects the reading for temperature. \\
+Irrometer Watermark (200SS) combined with Irrometer Soil Temperature Sensor
+(200TS) & The same as the Watermark option, plus temperature in \textdegree F or
+\textdegree C. & When you want the board to check that the temperature sensor
+is connected. The form also asks which port the temperature sensor is on, and
+the board shows ``no sensor, check wiring'' if it is missing. \\
+Irrometer Soil Temperature Sensor (200TS) & Temperature in \textdegree F or
+\textdegree C. & To show soil temperature as its own screen. \\
+\hline
+\end{longtable}
+}
+
+\textbf{For a full adapter} (three Watermarks and one temperature sensor), the
+simplest set-up is three \textbf{Irrometer Watermark (200SS)} blocks on A2, A3
+and A4, and one \textbf{Irrometer Soil Temperature Sensor (200TS)} block on A1.
+That gives four screens: three tensions and the temperature.
+
+\subsection{Wiring the 200SS-VA3 adapter}
+\label{sec:va3wiring}
+
+These instructions are from Irrometer, for the waterproof version of the
+adapter, which comes with coloured wires.
+
+\begin{note}
+\textbf{Your adapter may look different.} Irrometer sells the 200SS-VA3 in
+two versions (see its datasheet, section~\ref{sec:equations}): a standard
+circuit board with screw terminals, and a fully potted, weatherproof version
+with coloured wires. For field conditions, look specifically for the
+covered, weatherproof version. If yours does not match the description or the drawing below,
+match each connection by the labels on the adapter (+3V, G, T, 1, 2, 3, TEMP,
+W1, W2 and W3) rather than by colour. A version without a sealed case must be
+kept dry, for example inside the device's box.
+\end{note}
+
+Each port on the LCD board has three
+pins: \textbf{GND}, \textbf{5V} and \textbf{S} (signal). Jumper wires can help
+connect the adapter's wires to these pins.
+
+\textbf{Adapter to the LCD board.} The adapter needs power only once, so one
+GND and one 5V connection are enough. Each signal wire goes to the S pin of
+the port you chose for that sensor in the form.
+
+\begin{center}
+{\small\begin{tabular}{lll}
+\hline
+\textbf{Adapter wire} & \textbf{Adapter terminal} & \textbf{LCD board pin} \\
+\hline
+Red    & +3V & 5V (the adapter takes 3 to 30 volts) \\
+Black  & G   & GND (any one of the three G terminals) \\
+Brown  & T   & S pin of the temperature sensor's port \\
+Green  & 1   & S pin of Watermark 1's port \\
+Blue   & 2   & S pin of Watermark 2's port \\
+White  & 3   & S pin of Watermark 3's port \\
+\hline
+\end{tabular}}
+\end{center}
+
+\textbf{Sensors to the adapter.} Each sensor has a pair of wires.
+
+\begin{center}
+{\small\begin{tabular}{lll}
+\hline
+\textbf{Sensor} & \textbf{Adapter terminals} & \textbf{Wire colour} \\
+\hline
+Temperature sensor (200TS) & TEMP & brown pair \\
+Watermark 1 & W1 & green pair \\
+Watermark 2 & W2 & blue pair \\
+Watermark 3 & W3 & white pair \\
+\hline
+\end{tabular}}
+\end{center}
+
+For example: temperature sensor on A1, and Watermarks 1, 2 and 3 on A2, A3 and
+A4. That leaves A5 free for one more sensor. If you use fewer sensors, leave
+the unused terminals empty.
+
+\begin{center}
+\begin{tikzpicture}[font=\small, x=1cm, y=0.62cm,
+  bpin/.style={draw, rounded corners=2pt, fill=black!6, minimum width=1.9cm, minimum height=0.48cm, inner sep=1pt},
+  term/.style={draw, fill=white, minimum width=0.9cm, minimum height=0.48cm, inner sep=1pt},
+  sens/.style={draw, rounded corners=2pt, fill=black!6, minimum width=2.6cm, minimum height=0.48cm, inner sep=1pt}]
+  % adapter body
+  \draw[thick, fill=black!2] (4.3,0.8) rectangle (8.7,-6.0);
+  \node[font=\small\bfseries] at (6.5,0.35) {200SS-VA3 adapter};
+  % board pins
+  \node[font=\small\bfseries] at (0,0.35) {LCD board};
+  \foreach \y/\t/\n in {-0.6/5V/b5, -1.6/GND/bg, -2.6/S of A1/ba1, -3.6/S of A2/ba2, -4.6/S of A3/ba3, -5.6/S of A4/ba4}
+    \node[bpin] (\n) at (0,\y) {\t};
+  % adapter terminals, board side
+  \foreach \y/\t/\n in {-0.6/+3V/tp, -1.6/G/tg, -2.6/T/tt, -3.6/1/t1, -4.6/2/t2, -5.6/3/t3}
+    \node[term] (\n) at (5.0,\y) {\t};
+  % adapter terminals, sensor side
+  \foreach \y/\t/\n in {-2.6/TEMP/st, -3.6/W1/s1, -4.6/W2/s2, -5.6/W3/s3}
+    \node[term, minimum width=1.15cm] (\n) at (7.9,\y) {\t};
+  % sensors
+  \node[font=\small\bfseries] at (11.4,0.35) {Sensors};
+  \node[sens] (xt) at (11.4,-2.6) {200TS temperature};
+  \node[sens] (x1) at (11.4,-3.6) {Watermark 1};
+  \node[sens] (x2) at (11.4,-4.6) {Watermark 2};
+  \node[sens] (x3) at (11.4,-5.6) {Watermark 3};
+  % wires, board to adapter
+  \draw[line width=1.4pt, red!80!black] (b5) -- node[above, font=\footnotesize]{red} (tp);
+  \draw[line width=1.4pt, black]        (bg) -- node[above, font=\footnotesize]{black} (tg);
+  \draw[line width=1.4pt, brown!80!black] (ba1) -- node[above, font=\footnotesize]{brown} (tt);
+  \draw[line width=1.4pt, green!55!black] (ba2) -- node[above, font=\footnotesize]{green} (t1);
+  \draw[line width=1.4pt, blue!75!black]  (ba3) -- node[above, font=\footnotesize]{blue} (t2);
+  \draw[line width=1.4pt, black!35, dashed] (ba4) -- node[above, font=\footnotesize, black]{white} (t3);
+  % sensor pairs
+  \foreach \a/\b in {st/xt, s1/x1, s2/x2, s3/x3}
+    \draw[line width=1.1pt, double, double distance=1.2pt] (\a) -- (\b);
+\end{tikzpicture}
+\figcaption{The adapter example from the text: temperature sensor on A1,
+Watermarks on A2, A3 and A4. Each sensor connects to the adapter with a pair
+of wires (drawn double). A5 stays free.}
+\end{center}
+
+
+% =====================================================================
+\section{Powering the board}
+\label{sec:power}
+
+On a bench the USB cable powers everything. In a field it does not, so this
+section is about what to use instead.
+
+\begin{note}
+\textbf{Unplug the power when nobody is using the device.} This saves a lot of
+battery. \nf{} is a reading system you use on site, not an online one, so it
+does not need to be powered when nobody is nearby.
+
+The screen light uses about a third of the power. That is why it turns off
+after five minutes without a button press; any button turns it back on.
+\end{note}
+
+\subsection{Two ways to get power in}
+
+\textbf{The round power socket} takes a battery of 7 to 12 volts. This is the
+only way the low battery warning works. On a bench, a wall power adapter of 7
+to 12 volts with a round plug also works through this socket.
+
+\twophotos{battery-9v}{A 9 V battery connected to the round power socket.}{wall-adapter}{A wall power adapter connected to the round power socket.}
+
+\textbf{The USB socket} takes a USB power bank, using the same cable you use to
+upload the code.
+
+\subsection{The options}
+
+We recommend one of these two:
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+\textbf{Battery} & \textbf{Plugs into} & \textbf{Rough runtime} \\
+\hline
+9 V alkaline & round socket & 7 to 11 hours \\
+USB power bank, 10,000 mAh & USB & about 4 to 5 days \\
+USB power bank, 20,000 mAh & USB & about 8 to 10 days \\
+\hline
+\end{tabular}
+\end{center}
+
+Runtimes assume the screen light is mostly off. Halve them if it stays on.
+
+\subsubsection*{9 volt alkaline battery}
+
+The easiest option, but the least efficient: it runs out quickly. Fine for an
+afternoon of testing. You need a 9 V battery clip that ends in a round plug
+fitting the Arduino's power socket. Unplug the battery when you are not using
+the device.
+
+\textbf{Where to buy:}
+\begin{itemize}
+  \item 9 V batteries, pack of 8: \url{https://www.amazon.com/dp/B00MH4QM1S}
+  \item Round plug (barrel jack) connectors, 5.5 by 2.1 mm, pack of 6:
+        \url{https://www.amazon.com/dp/B07FDS11ZY}
+\end{itemize}
+
+
+
+\subsubsection*{USB power bank}
+
+The most energy for the money. It plugs into the Arduino's USB socket with the
+same cable you use to upload the code. Two things to know:
+
+\begin{itemize}
+  \item Many power banks switch themselves off when very little power is used.
+        Look for one with an ``always on'' or low-power mode.
+  \item \textbf{The low battery warning does not work on USB power.} Do not
+        rely on it when running this way.
+\end{itemize}
+
+\textbf{Where to buy:} \url{https://www.amazon.com/dp/B0FFM4BY6C}
+
+
+\subsection{The low battery warning}
+
+When the battery in the round socket runs low, the screen shows a warning on
+the second line.
+
+\begin{caution}
+This only works on battery power through the round socket. On USB, including
+a USB power bank, no warning can be given.
+\end{caution}
+
+% =====================================================================
+\section{Protecting the device}
+\label{sec:protection}
+
+Soil, water, sun and animals are hard on electronics. How much protection you
+need depends on how you use the device (section~1.1).
+
+\subsection{Protecting the Arduino board and screen}
+
+\begin{itemize}
+  \item \textbf{A small electrical box} for the plug and play device. Choose
+        one big enough to hold the board, the screen and the battery or USB
+        power bank.
+  \item \textbf{A 3D-printed case} that fits the board and screen.
+  \item \textbf{The case offered by the project:} a clear acrylic case that
+        holds the board and screen together (shown below, and in the photos
+        of the screen in section~\ref{sec:screen}).
+  \item \textbf{A larger waterproof box fixed to a pole} for a fixed station.
+        Drill holes for the sensor cables and fit them with cable glands so
+        water cannot get in.
+\end{itemize}
+
+\twophotos{acrylic-case}{The clear acrylic case offered by the project.}{printed-case}{A 3D-printed case.}
+
+
+\subsection{Protecting the wiring}
+
+\begin{itemize}
+  \item \textbf{Lever connectors (such as Wago)} to join wires without
+        soldering. They hold firmly and can be opened again.
+  \item \textbf{Wire} long enough to reach from the box to each sensor.
+  \item \textbf{Wire end tips} (crimped onto the bare end of a wire) so the
+        ends fit cleanly into the connectors and screw terminals.
+  \item \textbf{Electrical tape} to cover and protect joints.
+\end{itemize}
+
+\textbf{Where to buy lever connectors:}
+\begin{itemize}
+  \item Assorted sizes: \url{https://www.amazon.com/dp/B09CKDWK4Q}
+  \item Waterproof: \url{https://www.amazon.com/dp/B0BKJS96V4}
+\end{itemize}
+
+
+% =====================================================================
+\section{Using the form}
+\label{sec:form}
+
+Open the code generator in a web browser:
+
+\begin{center}
+\url{https://leauthaud-labs.github.io/NodeFlow-Onsite-Sensing-System/}
+\end{center}
+
+Once the page has loaded once, it keeps working without an internet connection.
+
+\subsection{One block per port}
+
+The page starts with one block. Each block is where you enter how you want one
+of the Arduino ports to be configured. You can configure up to five ports,
+which means filling in up to five blocks. You have several choices to make for
+each port: which sensor do you want to use? How many different soil types do
+you want to take into account? Which measurements and displays do you want to
+see? Use the \textbf{Add another} button at the bottom to add a block.
+
+If your next sensor is the same kind as one you have already filled in, press
+\textbf{Duplicate} in the corner of that block instead. It copies the sensor,
+the measurement, the display option and every setting onto the next free port,
+and you only have to correct the calibration numbers for that probe. The button
+greys out once all five ports are in use.
+
+For each block you answer four questions:
+
+\begin{enumerate}
+  \item \textbf{Sensor type.} Which sensor this is. It can be a soil moisture
+        capacitive sensor (typically a DFRobot SEN0308, but you can test other
+        ones if you are confident), a Watermark (200SS), a Watermark combined
+        with a soil temperature sensor, or a soil temperature sensor on its own
+        (section~\ref{sec:sensors}).
+  \item \textbf{Port.} Which port you plugged it into. This will be A1, A2, A3,
+        A4 or A5.
+  \item \textbf{What you want to see on the screen.} The measurement, described
+        in section~\ref{sec:measurements}.
+  \item \textbf{How it should appear.} A number, a percentage bar, or words
+        describing the state.
+\end{enumerate}
+
+Soil sensors behave differently in different soils. So if you want to use, for
+example, the capacitive sensor but have three different soil types, you need to
+configure three ports: one for each soil.
+
+Each measurement starts on a display option that shows something, so you can
+leave it as it is and still see a reading. \textbf{No visualization}, at the
+bottom of the list, shows nothing on the screen for that sensor.
+
+\subsection{The settings underneath}
+
+Below those four questions is a section of settings. It only shows the ones
+that matter for the choices you made. If you pick a measurement that needs
+nothing configured, the section disappears entirely.
+
+Each setting has a small \textbf{i} button beside it. Press it and it explains
+what the number means and where to get it.
+
+\begin{caution}
+The default values are starting points, not measurements of your soil. The two
+calibration values for a capacitive probe in particular must be measured, and
+section~\ref{sec:calibration} explains how.
+\end{caution}
+
+\subsection{Generating the file}
+
+Press the large \textbf{Generate} button at the bottom. A window appears asking
+for your name, country and email, and for a name for the file.
+
+This information goes to the research project. The consent form is linked in
+that window, and you have to tick the box before the button becomes available.
+Nothing is sent until you press confirm. The privacy policy on the site
+explains exactly what is recorded and how to have it removed.
+
+If you tick the date and time option, the file name gets a stamp on the end, so
+each download sits alongside the last one.
+
+The file downloads to wherever your browser puts downloads. It ends in
+\texttt{.ino}, which is the Arduino file type.
+
+% =====================================================================
+\section{Putting the file on the board}
+
+\begin{enumerate}
+  \item Find the downloaded file and open it. The Arduino IDE starts.
+  \item The Arduino IDE will ask to move this file into a new folder. Select
+        yes or OK.
+  \item Check \textbf{Tools} $\rightarrow$ \textbf{Board} still says Arduino
+        Uno, and \textbf{Tools} $\rightarrow$ \textbf{Port} still points at
+        your board.
+  \item Press the arrow button in the top left to upload. Lights on the board
+        flicker while it copies.
+  \item When the Arduino IDE says \textbf{Done uploading}, the display starts
+        showing readings.
+\end{enumerate}
+
+\photo{arduino-ide-file}{0.85}{Your file open in the Arduino IDE, ready to upload. The board (Arduino UNO) is chosen at the top, and the arrow button next to the tick uploads the file.}
+
+\begin{note}
+No additional software, packages or configuration are needed.
+\end{note}
+
+% =====================================================================
+\section{Reading the screen}
+\label{sec:screen}
+
+\par\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering
+  \includegraphics[width=\linewidth]{screen-off}\\[3pt]{\small\emph{Switched off: the screen is dark.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+  \includegraphics[width=\linewidth]{screen-no-sensor}\\[3pt]{\small\emph{Programmed, but no sensor connected to port A1.}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering
+  \includegraphics[width=\linewidth]{screen-reading}\\[3pt]{\small\emph{A sensor connected to A1: the value on top, a percentage bar below.}}
+\end{minipage}
+\end{center}
+
+The top line of the screen shows the port number, an abbreviated sensor name,
+and the value.
+
+\screen{A2 WM 34 kPa}{OK\ \ \ irrigate}
+
+\textbf{Names on the screen are shortened.} The screen fits only 16
+characters per line, so sensor names and states are shortened to leave room
+for the reading. They still tell you which sensor it is:
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+\textbf{On the screen} & \textbf{Sensor} \\
+\hline
+CAP  & Capacitive soil moisture sensor (DFRobot or SunFounder) \\
+WM   & Irrometer Watermark 200SS \\
+WM+T & Irrometer Watermark 200SS combined with the 200TS \\
+TEMP & Irrometer 200TS soil temperature sensor \\
+\hline
+\end{tabular}
+\end{center}
+
+The states are shortened in the same way. For example, on the Tension display,
+\texttt{OK irrigate} means the soil is in the irrigation range,
+\texttt{DRY stressed} means dry plant stress, and \texttt{WET saturated}
+means saturation.
+
+The bottom line shows whatever you chose: a percentage bar, or words. Press
+the \textbf{left} and \textbf{right} buttons on the board to step through your
+sensors.
+
+Some display options leave the bottom line blank, and that is normal.
+\textbf{Raw value}, \textbf{Transformed Raw Value (\%)} and
+\textbf{Temperature} put everything on the top line. \textbf{No visualization}
+draws nothing at all for that sensor. If you want the bottom line used, choose
+an option that writes there: \textbf{Percentage bar}, one of the \textbf{State}
+options, \textbf{Tension}, \textbf{Front detected} or \textbf{Flow rate}.
+
+The backlight switches off after five minutes without a button press, to save
+power. Any button wakes it.
+
+\subsection{Which way the numbers run}
+\label{sec:direction}
+
+\textbf{Every percentage runs from dry to wet.} Zero means dry. One hundred
+means wet. This is true for every percentage the system shows, without
+exception.
+
+\textbf{Tension in kPa runs the other way.} Zero kPa is soaking wet soil. A
+high number is dry soil. So that this cannot be confused, the second line of
+the display always spells out the state next to the number, as in the example
+above.
+
+\textbf{Raw readings report the sensor itself.} A capacitive probe reads high
+in dry soil, so a raw reading from it goes up as the soil dries. If you want a
+number that goes up as soil gets wetter, choose the percentage rather than the
+raw value.
+
+% =====================================================================
+\section{The measurements you can choose}
+\label{sec:measurements}
+
+\begin{description}
+  \item[Raw Sensor Value (ADC)] The capacitive sensor's reading as it is.
+        Useful for calibration and for checking a sensor is working.
+  \item[Raw Sensor Value (\%)] The reading placed on a scale between your dry
+        and wet values. Zero is dry, one hundred is wet. For a Watermark the
+        scale is in tension, from 239 kPa (dry) to 0 kPa (wet).
+  \item[Management Thresholds] Three plain states rather than a number. You
+        enter two numbers: above the upper one the screen shows Very dry,
+        between the two Dry, and below the lower one Wet. For a Watermark you
+        choose your soil texture and the two thresholds fill themselves in; the
+        states are Dry plant stress, Irrigation range and Saturation.
+  \item[Tension (kPa)] Soil water tension. Low is wet, high is dry.
+  \item[Raw value (Temperature)] Soil temperature, in Fahrenheit or Celsius.
+  \item[Wetting Front] Whether irrigation water has reached a given depth yet.
+        Needs two probes at different depths, so it needs two blocks.
+  \item[Vertical Flow Rate] How fast water travelled between the two depths,
+        in centimetres per hour. Also needs two probes.
+  \item[Volumetric Soil Moisture] How much of the soil's volume is water,
+        as a percentage.
+  \item[Total Available Water] How full the soil is with water that a crop
+        can use. Zero at the wilting point (none left), one hundred at field
+        capacity (full).
+\end{description}
+
+
+\subsection*{Management thresholds at a glance}
+
+These two drawings show how the screen picks a state, using the form's
+default values for the capacitive probe and the loam values for the Watermark.
+
+\begin{center}
+\begin{tikzpicture}[font=\small, x=0.03cm]
+  % capacitive: reading 250..650, wet below 330, dry 330-450, very dry above 450
+  \node[anchor=west, font=\small\bfseries] at (250,1.95) {Capacitive probe (raw reading)};
+  \fill[blue!25]   (250,0) rectangle (330,0.7);
+  \fill[green!25]  (330,0) rectangle (450,0.7);
+  \fill[brown!45] (450,0) rectangle (650,0.7);
+  \draw (250,0) rectangle (650,0.7);
+  \node at (290,0.35) {Wet};
+  \node at (390,0.35) {Dry};
+  \node at (550,0.35) {Very dry};
+  \foreach \v/\l in {330/{330, lower threshold}, 450/{450, upper threshold}} {
+    \draw (\v,0) -- (\v,-0.15);
+    \node[below, font=\footnotesize, align=center] at (\v,-0.12) {\l};
+  }
+  \foreach \v/\l in {280/{in water\\about 280}, 590/{in air\\about 590}} {
+    \draw[black!60] (\v,0.7) -- (\v,0.85);
+    \node[above, font=\scriptsize, align=center, black!70] at (\v,0.8) {\l};
+  }
+  \draw[-{Stealth}, black!60] (260,-0.75) -- node[below, font=\footnotesize]{wetter \quad reading goes up as the soil dries \quad drier} (640,-0.75);
+\end{tikzpicture}
+
+\bigskip
+
+\begin{tikzpicture}[font=\small, x=0.11cm]
+  % watermark loam: 0..120 kPa, saturation <=23, irrigation 23-65, dry >=65
+  \node[anchor=west, font=\small\bfseries] at (0,1.25) {Watermark, loam soil (tension in kPa)};
+  \fill[blue!25]   (0,0)  rectangle (23,0.7);
+  \fill[green!25]  (23,0) rectangle (65,0.7);
+  \fill[brown!45] (65,0) rectangle (120,0.7);
+  \draw (0,0) rectangle (120,0.7);
+  \node at (11.5,0.35) {Saturation};
+  \node at (44,0.35) {Irrigation range};
+  \node at (92.5,0.35) {Dry plant stress};
+  \foreach \v/\l in {0/0, 23/{23, wet threshold}, 65/{65, dry threshold}} {
+    \draw (\v,0) -- (\v,-0.15);
+    \node[below, font=\footnotesize] at (\v,-0.12) {\l};
+  }
+  \node[below, font=\footnotesize] at (114,-0.12) {up to 239};
+  \draw[-{Stealth}, black!60] (2,-0.75) -- node[below, font=\footnotesize]{tension goes up as the soil dries} (118,-0.75);
+\end{tikzpicture}
+\end{center}
+
+\subsection*{Wetting front at a glance}
+
+\begin{center}
+\begin{tikzpicture}[font=\small, x=1cm, y=-0.12cm]
+  % soil, depth in cm going down (y negative scale: 1 unit = 1 cm)
+  \fill[brown!25] (0,0) rectangle (6,55);
+  \fill[blue!20]  (0,0) -- (6,0) -- (6,24) decorate[decoration={snake, amplitude=1.2pt, segment length=9mm}] {-- (0,24)} -- cycle;
+  \draw[thick] (0,0) -- (6,0);
+  \node[above, font=\footnotesize] at (4.6,0) {soil surface};
+  \draw[blue!70!black, dashed, thick] (0,24) -- (6,24);
+  \node[right, font=\footnotesize, blue!70!black] at (6.1,24) {wetting front};
+  % sensors
+  \foreach \d/\t/\x in {15/shallow sensor/2.4, 40/deep sensor/4.0} {
+    \fill[black!70] (\x-0.6,\d-1.3) rectangle (\x+0.6,\d+1.3);
+    \draw[black!70, thick] (\x,\d-1.3) -- (\x,0);
+    \node[right, font=\footnotesize] at (6.1,\d) {\t, \d\,cm};
+  }
+  % depth axis
+  \draw[-{Stealth}] (-0.4,0) -- (-0.4,55) node[below, font=\footnotesize] {depth};
+  \foreach \d in {0,15,40} \draw (-0.5,\d) -- (-0.3,\d) node[left=4pt, font=\footnotesize] {\d};
+  \draw[-{Stealth}, very thick, blue!70!black] (1,5) -- (1,19);
+  \node[font=\footnotesize, blue!70!black, align=center] at (1.0,-6) {irrigation water\\moving down};
+\end{tikzpicture}
+\figcaption{The shallow sensor has gone below the front arrival reading, so the
+screen shows ``at 15 cm''. When the deep sensor does too, it shows ``at 40
+cm''. The vertical flow rate is 25\,cm divided by the time between the two.}
+\end{center}
+
+% =====================================================================
+\section{Parameters reference}
+\label{sec:settings}
+
+These are all the parameters the form can ask for. It only shows the ones your
+choices need.
+
+{\small
+\renewcommand{\arraystretch}{1.3}
+\begin{longtable}{>{\raggedright}p{2.6cm} >{\raggedright}p{4.2cm} >{\raggedright}p{3.3cm} >{\raggedright\arraybackslash}p{4.4cm}}
+\hline
+\textbf{Parameter} & \textbf{What it is} & \textbf{Where it appears} & \textbf{How to get it} \\
+\hline
+\endhead
+\multicolumn{4}{l}{\emph{Capacitive soil moisture sensor (DFRobot)}} \\
+Air value (max) & The sensor's reading in open air (0\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. About 590. \\
+Water value (min) & The sensor's reading in water (100\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. About 280. \\
+Air value & The sensor's reading in open air. & Volumetric soil moisture, Total available water & Same as Air value (max). \\
+Water value & The sensor's reading in water. & Volumetric soil moisture, Total available water & Same as Water value (min). \\
+k & A number that links the sensor reading to the amount of water in your soil. & Volumetric soil moisture, Total available water & A full calibration: compare sensor readings with soil samples whose water content is measured, ideally by a lab. Default 6.1 is only a starting point. \\
+Field capacity & How much water the soil holds after excess water has drained away (m\textsuperscript{3}/m\textsuperscript{3}). & Volumetric soil moisture (state), Total available water & Often measured by an analytical lab, or estimated from your soil texture. \\
+Wilting point & How much water is left when plants can no longer take any up (m\textsuperscript{3}/m\textsuperscript{3}). & Volumetric soil moisture (state), Total available water & Often measured by an analytical lab, or estimated from your soil texture. \\
+Upper threshold (between Very dry and Dry) & Reading above which the screen shows Very dry. & Management thresholds & Your own tests in your soil (section~1.2). The default, 450, is the reading at the default wilting point. \\
+Lower threshold (between Dry and Wet) & Reading at or below which the screen shows Wet. & Management thresholds & Your own tests in your soil (section~1.2). The default, 330, is the reading at the default field capacity. \\
+Shallow sensor depth & Depth of the upper sensor (cm). & Wetting front, Vertical flow rate & Measure it when you install the sensor. \\
+Deep sensor depth & Depth of the lower sensor (cm). & Wetting front, Vertical flow rate & Measure it when you install the sensor. \\
+Front arrival reading & Reading below which the water counts as having arrived. & Wetting front, Vertical flow rate & Your own tests: note the reading just after the soil around the sensor gets wet. Default 400. \\
+\hline
+\multicolumn{4}{l}{\emph{Irrometer Watermark 200SS}} \\
+Soil type & Your soil texture. Fills in the two thresholds below. & Management thresholds & Your knowledge of the field, a soil survey or a lab. \\
+Wet threshold (10\,\% depletion) & Tension (kPa) below which the screen shows Saturation. & Management thresholds & Filled in from the soil type. Adjust if you know better for your crop. \\
+Dry threshold (40\,\% depletion) & Tension (kPa) above which the screen shows Dry plant stress. & Management thresholds & Filled in from the soil type. Adjust if you know better for your crop. \\
+Air value (max) & Tension counted as 0\,\% (dry). & Raw Sensor Value (\%) & Leave at 239 kPa, the driest the adapter can read. \\
+Water value & Tension counted as 100\,\% (wet). & Raw Sensor Value (\%) & Leave at 0 kPa, which is fully wet (saturated) soil. For a Watermark, 0 is a real reading, so this is correct. \\
+\hline
+\end{longtable}
+}
+
+% =====================================================================
+\section{Device settings, visualizations and equations}
+\label{sec:equations}
+
+For each sensor: the device settings you can choose, the ways each can be
+shown on the screen, the parameters it uses, and the equation behind the
+number. $V$ is the sensor's
+reading.
+
+{\small
+\renewcommand{\arraystretch}{1.35}
+\begin{longtable}{>{\raggedright}p{2.6cm} >{\raggedright}p{3.0cm} >{\raggedright}p{2.8cm} >{\raggedright\arraybackslash}p{6.0cm}}
+\hline
+\textbf{Device setting} & \textbf{Visualization} & \textbf{Associated parameters} & \textbf{Associated equations} \\
+\hline
+\endhead
+\multicolumn{4}{l}{\textbf{Sensor:} \emph{Capacitive soil moisture sensor (DFRobot SEN0308)}} \\
+Raw Sensor Value (ADC) (used for calibration) & Raw value & none & The reading itself, 0 to 1023. \\
+Raw Sensor Value (\%) & Percentage bar, Transformed Raw Value (\%) & Air value (max), Water value (min) & $\dfrac{\text{Air} - V}{\text{Air} - \text{Water}} \times 100$, kept between 0 and 100. \\
+Management thresholds & State: Very dry, Dry, Wet & Upper and lower threshold & Above the upper threshold: Very dry. Between the two: Dry. At or below the lower: Wet. \\
+Wetting front & Front detected & Depths, front arrival reading & The deep sensor below the front arrival reading: water has reached the deep depth. Otherwise, the shallow sensor below it: water has reached the shallow depth. Otherwise: not arrived yet. \\
+Vertical flow rate & Flow rate & Depths, front arrival reading & Notes the time each sensor first goes below the front arrival reading. Rate (cm/h) $=$ depth difference $\div$ time between the two. \\
+Volumetric soil moisture & Percentage bar, Transformed Raw Value (\%), State & Air value, Water value, k, Field capacity, Wilting point & $\theta = -\dfrac{1}{k}\ln\!\left(\dfrac{V - \text{Water}}{\text{Air} - \text{Water}}\right)$, shown as $\theta \times 100$, up to 100\,\%. At or below the water value it shows 100\,\%. State: below the wilting point Very dry, below field capacity Dry, otherwise Wet. \\
+Total available water & Percentage bar, Transformed Raw Value (\%) & as above & $\dfrac{\theta - \text{WP}}{\text{FC} - \text{WP}} \times 100$, kept between 0 and 100. \\
+\hline
+\multicolumn{4}{l}{\textbf{Sensor:} \emph{Irrometer Watermark 200SS, through the 200SS-VA3 adapter}} \\
+Tension (kPa) & Tension & none & kPa $= \text{volts} \div 0.01176$ (from the adapter's datasheet), rounded to a whole number. The second line names the state, using the loam thresholds (23 and 65 kPa). \\
+Raw Sensor Value (\%) & Percentage bar, Transformed Raw Value (\%) & Air value (max), Water value & $\dfrac{\text{Air} - \text{kPa}}{\text{Air} - \text{Water}} \times 100$, kept between 0 and 100. \\
+Management thresholds & State: Dry plant stress, Irrigation range, Saturation & Soil type, wet and dry thresholds & At or above the dry threshold: Dry plant stress. Above the wet threshold: Irrigation range. Otherwise: Saturation. \\
+\hline
+\multicolumn{4}{l}{\textbf{Sensor:} \emph{Irrometer 200TS soil temperature sensor (through the adapter)}} \\
+Temperature (\textdegree F) & Temperature & none & \textdegree F $= 48.48 \times (\text{volts} - 0.49) + 20$ \\
+Temperature (\textdegree C) & Temperature & none & \textdegree C $= (\text{\textdegree F} - 32) \div 1.8$ \\
+\hline
+\end{longtable}
+}
+
+Every measurement can also be set to \textbf{No visualization}. The
+combined Watermark and 200TS option uses the same equations as the Watermark
+and the 200TS above.
+
+\subsection{Sensor documentation and where the equations come from}
+
+\begin{itemize}
+  \item \textbf{200SS-VA3 adapter}: Irrometer datasheet,
+        \url{https://www.irrometer.com/pdf/427.pdf}. Tension scaling (0.01176
+        volts per kPa), five-minute updates, temperature correction inside the
+        adapter. The datasheet's temperature formula prints 50.68, but its
+        stated range (20 to 132\,\textdegree F over 0.49 to 2.8 volts) gives
+        48.48, which is what the code uses.
+  \item \textbf{Watermark 200SS}: Irrometer's Watermark datasheet,
+        \url{https://www.irrometer.com/pdf/403.pdf}, and product page,
+        \url{https://www.irrometer.com/200ss.html}. The adapter turns the
+        sensor's reading into tension with Irrometer's own calibration.
+  \item \textbf{200TS temperature sensor}: Irrometer's datasheet,
+        \url{https://www.irrometer.com/pdf/406.pdf}. The 200TS is a precision
+        thermistor (accurate to 0.2\,\textdegree C). The adapter turns its
+        reading into a voltage; the equation for temperature is from the
+        adapter's datasheet (above).
+  \item \textbf{Capacitive sensor}: DFRobot's product page and specification,
+        \url{https://www.dfrobot.com/product-2054.html} (output 0 to 2.9
+        volts). DFRobot publishes no calibration equation, so the air and water
+        two-point calibration is the standard method.
+  \item \textbf{Management thresholds for the Watermark}: for each soil type,
+        the wet and dry thresholds were read from Irrometer's graph of soil
+        water tension for different soil textures. The wet threshold is the
+        tension when about 10\,\% of the soil's available water has been used,
+        and the dry threshold when about 40\,\% has been used:
+
+        \smallskip
+        {\small\begin{tabular}{lcc}
+        \hline
+        \textbf{Soil type} & \textbf{Wet threshold} & \textbf{Dry threshold} \\
+        \hline
+        Loamy sand      & 12 kPa & 20 kPa \\
+        Fine sandy loam & 13 kPa & 25 kPa \\
+        Sandy loam      & 15 kPa & 30 kPa \\
+        Loam            & 23 kPa & 65 kPa \\
+        Clay            & 38 kPa & 160 kPa \\
+        \hline
+        \end{tabular}}
+        \smallskip
+
+        Irrometer's graph puts the end of the irrigation range at 50\,\% used
+        (84 kPa for a loam). We chose 40\,\% instead, so the screen warns a little
+        earlier. If you prefer 50\,\%, read the value for your soil from the
+        graph and enter it as the dry threshold.
+        Irrometer's graph: \url{https://www.irrometer.com/basics.html}
+  \item \textbf{Volumetric soil moisture and total available water}:
+        Vandôme et al.\ (2023), equation~2 and section~3.1.3, see
+        section~\ref{sec:about}. The authors fitted k by comparing sensor
+        readings with soil samples of known water content. The default k in
+        the form is not from the paper; fit k for your own soil.
+
+\begin{center}
+\begin{tikzpicture}[font=\small, x=0.032cm, y=0.075cm]
+  % x: reading 280..600, y: theta % 0..60
+  \draw[-{Stealth}] (280,0) -- (610,0) node[right, font=\footnotesize] {reading $V$};
+  \draw[-{Stealth}] (280,0) -- (280,64) node[above, font=\footnotesize] {volumetric soil moisture (\%)};
+  \foreach \v in {280,400,500,590} \draw (\v,0) -- (\v,-1.2) node[below, font=\footnotesize] {\v};
+  \foreach \t in {0,20,40,60} \draw (280,\t) -- (276,\t) node[left, font=\footnotesize] {\t};
+  \draw[very thick, blue!70!black, domain=287:590, samples=120, smooth]
+    plot (\x, {-100/6.1*ln((\x-280)/310)});
+  \node[font=\footnotesize, align=left, anchor=west] at (420,40) {water value 280, air value 590,\\k $=6.1$ (the form's defaults)};
+  \fill (590,0) circle (1.6pt);
+  \node[above, font=\footnotesize] at (590,3) {air: 0\,\%};
+\end{tikzpicture}
+\figcaption{The equation for volumetric soil moisture with the form's default
+values. The curve climbs steeply near the water value, and the screen shows
+100\,\% at or below it. A different k changes how steep it is.}
+\end{center}
+  \item \textbf{Wetting front and vertical flow rate}: both use two capacitive
+        sensors at different depths. Water counts as having arrived at a
+        sensor when its reading drops below the front arrival reading. The
+        flow rate is the distance between the two sensors divided by the time
+        between the water arriving at each. Set the front arrival reading from your own
+        tests.
+\end{itemize}
+
+% =====================================================================
+\section{Calibrating a capacitive probe}
+\label{sec:calibration}
+
+A capacitive probe needs two numbers before a percentage means anything: what
+it reads in air, and what it reads in water. They differ between probes, so
+measure yours.
+
+\begin{enumerate}
+  \item In the form, choose \textbf{Raw Sensor Value (ADC) (USED FOR
+        CALIBRATION)} as the measurement for that sensor, and \textbf{Raw
+        value} as the display. Generate the file and
+        upload it.
+  \item Hold the probe in open air, away from your hand. Write down the number
+        on the screen. It will be somewhere near 590.
+  \item Stand the probe in a glass of water, up to but not past the line marked
+        on it. Write down that number. It will be somewhere near 280.
+  \item Go back to the form, choose the measurement you actually want, and put
+        your two numbers into the air value and water value boxes.
+  \item Generate the file again and upload it.
+\end{enumerate}
+
+% =====================================================================
+\section{When something looks wrong}
+
+\begin{description}
+  \item[The screen is blank, or shows a row of solid blocks]
+        Near one corner of the LCD board there is a small blue box with a screw
+        slot in the middle. That is the contrast dial. Turn it slowly with a
+        small screwdriver until the text appears. A new board is often set to
+        one extreme or the other: full contrast shows a row of solid blocks,
+        none shows nothing at all.
+  \item[A port says ``no sensor, check wiring'']
+        Nothing is detected on that pin. Check both ends of the wiring, and
+        that the sensor is plugged into the port you chose in the form.
+  \item[A Watermark reads 0 kPa (Saturation) in soil that is not wet]
+        Check its signal wire and the adapter's power wires. An unplugged
+        Watermark wire does not always show ``no sensor, check wiring''; it can
+        show 0 kPa instead.
+  \item[The percentage seems backwards]
+        Your air and water calibration numbers are probably the wrong way
+        round. See section~\ref{sec:calibration}.
+  \item[A battery warning appears while on USB]
+        Ignore it. The check only means something on battery power through the
+        round socket. See section~\ref{sec:power}.
+  \item[The board keeps switching off in the field]
+        If it runs from a USB power bank, the bank is probably switching itself
+        off because the device uses so little power. See
+        section~\ref{sec:power}.
+  \item[The calibration or display values do not match my soil]
+        The calibration values you entered in the form, and the values shown on
+        the display, belong to your field, not to us. Change them in the form
+        and generate the file again.
+  \item[The upload fails]
+        Check the port is still selected. Unplug the board, plug it back in,
+        select the port again and retry. If it still fails, close the Serial
+        Monitor window if you have it open, as it can hold the port.
+\end{description}
+
+% =====================================================================
+\section{Working without an internet connection}
+
+Once you have opened the page online once, your browser keeps a copy of it, so
+you can fill in the form and download your code with no connection at all. If
+you download while offline, the details you agreed to send are held in your
+browser and sent automatically the next time you are online.
+
+Clearing your browser's history or site data for this page removes that copy,
+along with your saved details and anything still waiting to be sent. Open the
+page once more while online and it comes back.
+
+% =====================================================================
+\section{Getting help}
+
+Use the contact link at the bottom of every page on the site. Tell us which
+sensor, which port, which measurement, and what the screen shows. If you can,
+include the file name you generated: it lets us find your exact configuration.
+
+What the screen shows rests on the calibration numbers you entered, so check
+your first readings against the soil itself: dig, and see whether wet reads
+wet and dry reads dry. Once the numbers line up with the ground, work from them.
+
+% =====================================================================
+\section{About this project}
+\label{sec:about}
+
+The code generator and this guide were developed by an undergraduate student at
+the University of California, Santa Cruz, in the Research and Extension Lab of
+Crystele Leauthaud at University of California Agriculture and Natural
+Resources (\url{https://sites.google.com/view/leauthaud/lab}).
+
+The original sensing system design comes from:
+
+{\small
+Vandôme, P., Leauthaud, C., Moinard, S., Sainlez, O., Mekki, I., et al.
+(2023). Making technological innovations accessible to agricultural water
+management: Design of a low-cost wireless sensor network for drip irrigation
+monitoring in Tunisia. \emph{Smart Agricultural Technology}, 4, 100227.
+\url{https://doi.org/10.1016/j.atech.2023.100227}. Free to read at
+\url{https://hal.science/hal-04059114v1/file/4095Vandome2023.pdf}.
+\par}
+
+\subsection*{Photo credits}
+
+Some photos in this guide come from other websites:
+
+{\small
+\begin{itemize}
+  \item Arduino Uno R3 board (section~1): Amazon product listing,
+        \url{https://m.media-amazon.com/images/I/71z22cRPeeL.jpg}
+  \item LCD keypad shield (section~1): eBay listing,
+        \url{https://i.ebayimg.com/images/g/jLoAAOSw2aRhEYm3/s-l400.jpg}
+  \item Arduino powered by a 9 V battery (section~5): Random Nerd Tutorials,
+        \url{https://randomnerdtutorials.com/wp-content/uploads/2013/11/ArduinoUNO_Running_From_1x9V_Battery.jpg}
+  \item Arduino powered by a wall adapter (section~5): Circuit Digest,
+        \url{https://circuitdigest.com/sites/default/files/inlineimages/u4/Power-Arduino-with-DC-Jack.jpg}
+  \item Clear acrylic case (section~6): Botland,
+        \url{https://botland.store/370-withdrawn-products}
+  \item 3D-printed case (section~6): ``Arduino Uno DFRobot LCD shield case'' on
+        Printables, \url{https://www.printables.com/model/18770-arduino-uno-dfrobot-lcd-shield-case}
+\end{itemize}
+\par}
+
+\end{document}

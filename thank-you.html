@@ -97,7 +97,7 @@
               <p data-i18n-html="next.s4p">
                 The top line of the Arduino screen shows the port number, the
                 abbreviated sensor name and the value, like
-                <code>A2 WM200SS 34 kPa</code>. The bottom line shows the bar,
+                <code>A2 WM 34 kPa</code>. The bottom line shows the bar,
                 state or warning you chose. Press the board's left and right
                 buttons to step through your sensors. The backlight goes out
                 after five minutes without a button press; any button wakes it.
@@ -132,9 +132,12 @@
             <dt data-i18n-html="next.q2">A port reads <code>No Sensor</code></dt>
             <dd data-i18n="next.a2">
               Nothing is detected on that pin. Check the wiring at both ends. On
-              a Watermark going through the 200SS-VA3 adapter, remember the
-              adapter refreshes each channel every five minutes and holds the
-              previous value in between, so give it time after powering up.
+              a Watermark going through the 200SS-VA3 adapter: the adapter gives
+              a reading about half a second after it is switched on, so there is
+              no need to wait after plugging in. But if you connect or reconnect
+              a sensor while the device is already on, the adapter only notices
+              it at its next update, up to five minutes later. To check straight
+              away, unplug the power and plug it back in.
             </dd>
 
             <dt data-i18n="next.q3">The percentage looks backwards</dt>

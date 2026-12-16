@@ -1979,3 +1979,13 @@ select.lang-toggle {
   color: var(--text-faint);
   font-style: italic;
 }
+
+/* brand name: NodeFlow with "On-site" as a subscript (added by site.js) */
+.brand-sub {
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: -0.35em;
+  margin-left: 0.05em;
+  font-weight: inherit;
+  white-space: nowrap;
+}

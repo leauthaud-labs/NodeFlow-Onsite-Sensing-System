@@ -59,8 +59,7 @@ without the PDF costs you a link rather than giving growers a dead one. Build
 the PDF and copy it into `assets/docs/` and the link appears by itself.
 
 Rebuild it whenever the guide's facts change: the pin assignments, the five
-minute adapter interval, the one sensor limit on direct wiring, or the
-calibration readings.
+minute adapter interval or the calibration readings.
 
 ## When adding a page
 

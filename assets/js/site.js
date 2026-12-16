@@ -222,7 +222,59 @@
       );
   });
 
+  /*
+  brand name
+     the name is written NodeFlow with "On-site" as a subscript. page text
+     keeps the plain words so translations, titles and search results read
+     normally; this swaps them for the subscript form wherever they are shown,
+     including text the form and the language menu add later. the Spanish
+     pages call it "In Situ", which gets the same treatment.
+              */
+  var BRAND_RE = /NodeFlow (On-site|In Situ)/;
+  var BRAND_SKIP = { SCRIPT: 1, STYLE: 1, TITLE: 1, OPTION: 1, TEXTAREA: 1, SUB: 1 };
+
+  function brandify(root) {
+    if (!root || !document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        var p = n.parentNode;
+        if (!p || BRAND_SKIP[p.nodeName] || p.isContentEditable) return NodeFilter.FILTER_REJECT;
+        return BRAND_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      },
+    });
+    var hits = [];
+    while (walker.nextNode()) hits.push(walker.currentNode);
+    hits.forEach(function (node) {
+      var m, rest = node.nodeValue, frag = document.createDocumentFragment();
+      while ((m = BRAND_RE.exec(rest))) {
+        frag.appendChild(document.createTextNode(rest.slice(0, m.index) + "NodeFlow"));
+        var sub = document.createElement("sub");
+        sub.className = "brand-sub";
+        sub.textContent = m[1];
+        frag.appendChild(sub);
+        rest = rest.slice(m.index + m[0].length);
+      }
+      frag.appendChild(document.createTextNode(rest));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
+  function watchBrand() {
+    brandify(document.body);
+    if (!("MutationObserver" in window)) return;
+    new MutationObserver(function (records) {
+      records.forEach(function (r) {
+        if (r.type === "characterData") brandify(r.target.parentNode);
+        else r.addedNodes.forEach(function (n) {
+          if (n.nodeType === 1) brandify(n);
+          else if (n.nodeType === 3) brandify(n.parentNode);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   /*  go */
+  watchBrand();
   renderContact();
   renderYear();
   revealGuideLink();

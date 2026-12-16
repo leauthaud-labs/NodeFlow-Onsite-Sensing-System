@@ -117,20 +117,10 @@ writes to it and then immediately displays it, so blocks must stay in that
 order inside `loop()`. If you ever reorder the generated code, this is what
 breaks.
 
-## Wiring: two paths through the same sensor
+## Wiring: Irrometer sensors go through the adapter
 
-A `wiring` parameter on the Watermark and temperature sensors chooses between
-the 200SS-VA3 adapter and direct wiring. `buildIno()` looks at it and picks
-`Watermark_direct` or `Temperature_direct` instead of the adapter template.
-
-If a sensor is set to direct and has no `_direct` template, `buildIno()`
-throws. That is deliberate: it used to fall back to the adapter template, which
-handed someone code expecting a voltage from hardware they never wired.
-
-Direct wiring is limited to one sensor per board, enforced in
-`handleGenerate()`. Wet soil conducts between bare sensors. This is the
-manufacturer's warning, not a software limitation, and removing the check
-would damage people's sensors.
+The Watermark and the 200TS connect only through the 200SS-VA3 adapter. There
+is no direct-wiring option in the form or the templates; do not add one.
 
 ## Translations
 
@@ -172,23 +162,16 @@ These are real and unresolved. Do not assume they were oversights.
    which is what the code uses. Ask Irrometer before changing it; the printed
    slope would read about 5 F high at the top of the scale.
 
-2. **The bare 200TS thermistor curve.** Irrometer does not publish it; their
-   datasheet says it is built into their own reading devices. Direct-wired
-   temperature uses the beta equation with `therm_r25` and `therm_beta` exposed
-   as parameters, defaulted to a generic 10 kilohm NTC. Resistance on that path
-   is measured and trustworthy. The temperature is only as good as those two
-   numbers.
-
-3. **`k` for the capacitive probe** is a fitted value with no universal
+2. **`k` for the capacitive probe** is a fitted value with no universal
    default. The current 6.1 produces a plausible curve across the readings the
    probe can actually produce, which the old default did not, but it is not
    calibrated to any particular soil.
 
-4. **The soil texture thresholds** in `SOIL_THRESHOLDS` are the project's
+3. **The soil texture thresholds** in `SOIL_THRESHOLDS` are the project's
    agronomic judgement, not a manufacturer figure. Worth a review by someone
    who knows the soils.
 
-5. **Deploy `server/apps-script/Code.gs`.** Paste it over the live Apps Script
+4. **Deploy `server/apps-script/Code.gs`.** Paste it over the live Apps Script
    and redeploy, as described in `docs/DEPLOYMENT.md`.
 
 6. **Contact details are placeholders.** `assets/js/config.js` ships with

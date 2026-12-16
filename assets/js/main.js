@@ -5,7 +5,7 @@ const SENSOR_TYPES = {
     outputs: [
       {
         value: "Raw Value (ADC)",
-        display: "Raw Sensor Value (ADC)",
+        display: "Raw Sensor Value (ADC) (USED FOR CALIBRATION)",
         tip: "Direct sensor reading (Analog to Digital conversion)",
       },
       {
@@ -116,7 +116,7 @@ const SENSOR_TYPES = {
         name: "a",
         display: "Upper threshold (between Very dry and Dry)",
         label: "Readings above this value show \"Very dry\". Readings between this value and the lower threshold show \"Dry\".",
-        value: "350",
+        value: "450",
         min: "0",
         max: "1023",
         units: "ADC",
@@ -125,7 +125,7 @@ const SENSOR_TYPES = {
         name: "b",
         display: "Lower threshold (between Dry and Wet)",
         label: "Readings below this value show \"Wet\". Readings between the upper threshold and this value show \"Dry\".",
-        value: "200",
+        value: "330",
         min: "0",
         max: "1023",
         units: "ADC",
@@ -161,13 +161,8 @@ const SENSOR_TYPES = {
   },
   Watermark: {
     label: "Irrometer Watermark (200SS)",
-    tip: "Electrical resistance of the granular matrix, in kilohms. This is only available when the sensor is wired straight to the Arduino. Through the 200SS-VA3 adapter the resistance never leaves the adapter, so on that wiring the reading shown is tension in kPa instead.",
+    tip: "This sensor measures electrical resistance inside a granular matrix to determine soil water tension. With this option, you are reading the resistance value (kΩ), expressed as a percentage - 0% corresponds to the lowest possible value and 100% corresponds to the highest possible value.",
     outputs: [
-      {
-        value: "Raw value (Resistance)",
-        display: "Raw value (Resistance, in kΩ)",
-        tip: "Electrical resistance of the granular matrix, in kilohms. This is only available when the sensor is wired straight to the Arduino. Through the 200SS-VA3 adapter the resistance never leaves the adapter, so on that wiring the reading shown is tension in kPa instead.",
-      },
       {
         value: "Raw Value (%)",
         display: "Raw Sensor Value (%)",
@@ -231,45 +226,12 @@ const SENSOR_TYPES = {
         max: "239",
         units: "kPa",
       },
-      {
-        name: "wiring",
-        display: "Connection",
-        label: "How the sensor reaches the board. Through the 200SS-VA3 adapter, which does the excitation and calibration itself, or wired straight to the Arduino with a series resistor. Direct wiring supports one Watermark only: two bare sensors in the same soil read through each other and damage their electrodes.",
-        value: "200SS-VA3 adapter",
-        min: "",
-        max: "",
-        units: "",
-        choices: "200SS-VA3 adapter|Direct to Arduino",
-      },
-      {
-        name: "Rx",
-        display: "Series resistor",
-        label: "Series resistor between the sensor and ground, used only for direct wiring. Irrometer's reference circuit uses 10 kilohms.",
-        value: "10",
-        min: "1",
-        max: "100",
-        units: "kOhm",
-      },
-      {
-        name: "soil_temp_c",
-        display: "Soil temperature",
-        label: "Soil temperature used to compensate the Watermark calibration when wiring direct. Irrometer uses 24 C when no temperature sensor is available.",
-        value: "24",
-        min: "-10",
-        max: "60",
-        units: "C",
-      },
     ],
   },
   Watermark_Temperature: {
     label: "Irrometer Watermark (200SS) combined with Irrometer Soil Temperature Sensor (200TS)",
-    tip: "Electrical resistance of the granular matrix, in kilohms. This is only available when the sensor is wired straight to the Arduino. Through the 200SS-VA3 adapter the resistance never leaves the adapter, so on that wiring the reading shown is tension in kPa instead.",
+    tip: "This sensor measures electrical resistance inside a granular matrix to determine soil water tension. With this option, you are reading the resistance value (kΩ), expressed as a percentage - 0% corresponds to the lowest possible value and 100% corresponds to the highest possible value.",
     outputs: [
-      {
-        value: "Raw value (Resistance)",
-        display: "Raw value (Resistance, in kΩ)",
-        tip: "Electrical resistance of the granular matrix, in kilohms. This is only available when the sensor is wired straight to the Arduino. Through the 200SS-VA3 adapter the resistance never leaves the adapter, so on that wiring the reading shown is tension in kPa instead.",
-      },
       {
         value: "Raw Value (%)",
         display: "Raw Sensor Value (%)",
@@ -361,43 +323,6 @@ const SENSOR_TYPES = {
       },
     ],
     params: [
-      {
-        name: "wiring",
-        display: "Connection",
-        label: "How the sensor reaches the board. Through the 200SS-VA3 adapter, which does the excitation and calibration itself, or wired straight to the Arduino with a series resistor. Direct wiring supports one Watermark only: two bare sensors in the same soil read through each other and damage their electrodes.",
-        value: "200SS-VA3 adapter",
-        min: "",
-        max: "",
-        units: "",
-        choices: "200SS-VA3 adapter|Direct to Arduino",
-      },
-      {
-        name: "Rx",
-        display: "Series resistor",
-        label: "Series resistor between the sensor and ground, used only for direct wiring. Irrometer's reference circuit uses 10 kilohms.",
-        value: "10",
-        min: "1",
-        max: "100",
-        units: "kOhm",
-      },
-      {
-        name: "therm_r25",
-        display: "Thermistor R at 25 C",
-        label: "Resistance of the 200TS at 25 C, for direct wiring. NOT PUBLISHED BY IRROMETER: the datasheet says the curve is built into their reading devices. The default assumes a generic 10 kilohm NTC and must be checked against your sensor before the reading is trusted.",
-        value: "10000",
-        min: "100",
-        max: "100000",
-        units: "Ohm",
-      },
-      {
-        name: "therm_beta",
-        display: "Thermistor beta",
-        label: "Beta coefficient of the 200TS, for direct wiring. Same caveat as the resistance above: this is a generic NTC value, not an Irrometer figure.",
-        value: "3435",
-        min: "1000",
-        max: "6000",
-        units: "K",
-      },
     ],
   },
 };
@@ -520,13 +445,11 @@ const OUTPUT_PARAMS = {
     "Total Available Water": ["air_val", "water_val", "FC", "WP"],
   },
   Watermark: {
-    "Raw value (Resistance)": [],
     "Raw Value (%)": ["abs(air_val_max)", "water_val"],
     "Tension (kPa)": [],
     "Management Thresholds": ["soil_type", "thr_low", "thr_high"],
   },
   Watermark_Temperature: {
-    "Raw value (Resistance)": [],
     "Raw Value (%)": ["abs(air_val_max)", "water_val"],
     "Tension": [],
     "Raw value (Temperature, in °F)": [],
@@ -550,14 +473,12 @@ const OUTPUT_VIZ = {
     "Total Available Water": ["none", "bar", "transformed_lcd"],
   },
   Watermark: {
-    "Raw value (Resistance)": ["none", "raw_lcd"],
-    "Raw Value (%)": ["none", "wm_state_lcd", "bar", "transformed_lcd"],
+    "Raw Value (%)": ["none", "bar", "transformed_lcd"],
     "Tension (kPa)": ["none", "kpa_lcd"],
     "Management Thresholds": ["none", "wm_state_lcd"],
   },
   Watermark_Temperature: {
-    "Raw value (Resistance)": ["none", "raw_lcd"],
-    "Raw Value (%)": ["none", "wm_state_lcd", "bar", "transformed_lcd"],
+    "Raw Value (%)": ["none", "bar", "transformed_lcd"],
     "Tension": ["none", "kpa_lcd"],
     "Raw value (Temperature, in °F)": ["none", "temp_lcd"],
     "Raw value (Temperature, in °C)": ["none", "temp_lcd"],
@@ -595,9 +516,17 @@ const int   deepDepth_{idx}    = {deep};
      does not use is emitted as 0 and would otherwise divide by zero.
 */
   x = 0;
-  if (k_{idx} != 0 && (Vair_{idx} - Vwat_{idx}) > 0 && (sensorValue_{idx} - Vwat_{idx}) > 0) {
-    x = (-1.0 / k_{idx}) *
-        (log((float)(sensorValue_{idx} - Vwat_{idx})) - log((float)(Vair_{idx} - Vwat_{idx})));
+  if (k_{idx} != 0 && (Vair_{idx} - Vwat_{idx}) > 0) {
+    if ((sensorValue_{idx} - Vwat_{idx}) > 0) {
+      x = (-1.0 / k_{idx}) *
+          (log((float)(sensorValue_{idx} - Vwat_{idx})) - log((float)(Vair_{idx} - Vwat_{idx})));
+    }
+    /*
+ at or below the water reading the equation runs off to infinity
+       (Vandome et al. 2023, eq. 2): the soil is as wet as the probe can
+       tell, so call it saturated rather than letting it fall to 0 % dry.
+*/
+    if ((sensorValue_{idx} - Vwat_{idx}) <= 0 || x > 1.0) x = 1.0;
   }`,
     },
     Temperature: {
@@ -640,64 +569,9 @@ const float thr_high_{idx} = {thr_high};     /* 40 % depletion, kPa */
 */
   bool  connected_{idx} = sensorValue_{idx} < VA3_MAX_COUNTS;   /* passive: VA-3 never nears 5 v */
   float volts_{idx} = (sensorValue_{idx} / 1023.0) * Vref_{idx};
-  float kPa_{idx}   = volts_{idx} / VA3_SCALE_{idx};   /* soil water tension */`,
+  /* whole kPa: the state on line 2 then always agrees with the number shown */
+  float kPa_{idx}   = (float)lround(volts_{idx} / VA3_SCALE_{idx});`,
     },
-    /*
- Watermark wired straight to the board, no adapter. Resistance is
-       measured with the shared excitation pins and converted with Irrometer's
-       own three-segment calibration.
-*/
-    Watermark_direct: {
-      constants: `/*
- sensor {idx}: Watermark 200SS wired direct to {port}.
-   series resistor to ground on the same pin; excitation on D2 and D3.
-   no adapter, so the sketch does the excitation and calibration itself.
-              */
-const float Rx_{idx}          = {Rx};            /* series resistor, kOhm */
-const float soilTempC_{idx}   = {soil_temp_c};   /* used to compensate */
-const float dry_kPa_{idx}     = {air_val_max};
-const float wet_kPa_{idx}     = {water_val};
-const float thr_low_{idx}     = {thr_low};
-const float thr_high_{idx}    = {thr_high};
-`,
-      read: `  float resK_{idx} = readDirectResistance({readPin}, Rx_{idx});
-  bool  connected_{idx} = resK_{idx} > 0 && (resK_{idx} * 1000.0) < WM_OPEN_OHMS;
-  float kPa_{idx} = connected_{idx}
-                    ? constrain(watermarkCentibars(resK_{idx}, soilTempC_{idx}), 0, 239)
-                    : 0;
-  int   sensorValue_{idx} = (int)(resK_{idx} * 10);   /* kOhm x10, for display */
-  float volts_{idx} = 0;   /* not meaningful on this wiring */`,
-    },
-
-    /*
- 200TS wired straight to the board. Resistance is honest; the conversion
-       to temperature is not Irrometer's, see the tooltip on the coefficients.
-*/
-    Temperature_direct: {
-      constants: `/*
- sensor {idx}: Irrometer 200TS wired direct to {port}.
-   the 200TS is a thermistor. Irrometer does not publish its resistance to
-   temperature curve, so the coefficients below are a generic NTC assumption
-   the grower can correct. Resistance itself is measured, not assumed.
-             */
-const float Rx_{idx}       = {Rx};           /* series resistor, kOhm */
-const float thermR25_{idx} = {therm_r25};    /* ohms at 25 c */
-const float thermBeta_{idx} = {therm_beta};  /* k */
-`,
-      read: `  float resK_{idx} = readDirectResistance({readPin}, Rx_{idx});
-  bool  connected_{idx} = resK_{idx} > 0.05 && resK_{idx} < 500.0;
-  /* beta equation: 1/T = 1/T0 + (1/B) ln(R/R0), kelvin throughout. */
-  float T_{idx} = 0;
-  if (connected_{idx}) {
-    float ohms_{idx} = resK_{idx} * 1000.0;
-    float invT_{idx} = (1.0 / 298.15) + (1.0 / thermBeta_{idx}) * log(ohms_{idx} / thermR25_{idx});
-    T_{idx} = (1.0 / invT_{idx}) - 273.15;
-  }
-  float tempF_{idx} = T_{idx} * 1.8 + 32.0;
-  int   sensorValue_{idx} = (int)(resK_{idx} * 10);
-  float tempVolts_{idx} = 0;   /* not meaningful on this wiring */`,
-    },
-
     Watermark_Temperature: {
       constants: `/*
  sensor {idx}: Watermark + 200TS temperature, both via the 200SS-VA3.
@@ -716,7 +590,8 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
   int   sensorValue_{idx} = readSettled({readPin});
   bool  connected_{idx} = sensorValue_{idx} < VA3_MAX_COUNTS;   /* passive: VA-3 never nears 5 v */
   float volts_{idx} = (sensorValue_{idx} / 1023.0) * Vref_{idx};
-  float kPa_{idx}   = volts_{idx} / VA3_SCALE_{idx};   /* already compensated */
+  /* already compensated; whole kPa so the state agrees with the number shown */
+  float kPa_{idx}   = (float)lround(volts_{idx} / VA3_SCALE_{idx});
 
   /* degF = 48.48 x (Volts - 0.490) + 20   (VA-3 temperature scaling) */
   int   tempRaw_{idx}   = readSettled({partnerPort});
@@ -729,9 +604,9 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
   outputs: {
     Temperature: {
       "Temperature F": `  /* degF = 48.48 x (Volts - 0.490) + 20 */
-  percent = (int)tempF_{idx};`,
-      "Temperature C": `  percent = (int)T_{idx};`,
-      "Raw value (Temperature)": `  percent = (int)T_{idx};`,
+  percent = (int)lround(tempF_{idx});`,
+      "Temperature C": `  percent = (int)lround(T_{idx});`,
+      "Raw value (Temperature)": `  percent = (int)lround(T_{idx});`,
       "Raw Value": `  percent = sensorValue_{idx};`,
     },
     DF_robot: {
@@ -744,10 +619,10 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
   if (air_val_max_{idx} == water_val_min_{idx}) {
     percent = 0;                       /* not calibrated - avoid divide by zero */
   } else {
-    percent = (int)constrain(
+    percent = (int)lround(constrain(
       (air_val_max_{idx} - (float)sensorValue_{idx}) * 100.0 / (air_val_max_{idx} - water_val_min_{idx}),
       0, 100
-    );
+    ));
   }`,
       /*
  volumetric water content in its own right: x is already a fraction of
@@ -757,7 +632,7 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
          identical code, which meant one of them was answering the wrong
          question.
 */
-      "Total Available Water (volumetric?)": `  percent = (int)constrain(x * 100.0, 0, 100);`,
+      "Total Available Water (volumetric?)": `  percent = (int)lround(constrain(x * 100.0, 0, 100));`,
       /*
  the fraction of the water the soil can actually give a crop:
          0 % at the wilting point, 100 % at field capacity. wetter than field
@@ -766,7 +641,7 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
       "Total Available Water": `  if (FC_{idx} <= WP_{idx}) {
     percent = 0;                       /* thresholds not set */
   } else {
-    percent = (int)constrain((x - WP_{idx}) * 100.0 / (FC_{idx} - WP_{idx}), 0, 100);
+    percent = (int)lround(constrain((x - WP_{idx}) * 100.0 / (FC_{idx} - WP_{idx}), 0, 100));
   }`,
       "Rate of Change": `  /* dV/dt = a (good or stop irrigating) */
   static unsigned long lastTime_{idx}  = 0;
@@ -850,17 +725,11 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
   {
     float wmSpan_{idx} = dry_kPa_{idx} - wet_kPa_{idx};
     percent = (wmSpan_{idx} != 0)
-      ? (int)constrain((dry_kPa_{idx} - kPa_{idx}) * 100.0 / wmSpan_{idx}, 0, 100)
+      ? (int)lround(constrain((dry_kPa_{idx} - kPa_{idx}) * 100.0 / wmSpan_{idx}, 0, 100))
       : 0;   /* not calibrated */
   }`,
-      "Raw value (Resistance)": `  /*
- the VA-3 outputs tension, not resistance, so the raw figure
-     available here is the adapter's own reading in kPa.
-              */
-  percent = (int)kPa_{idx};`,
-
       Tension: `  /* kPa = Volts / 0.01176 (200SS-VA3 output scaling, 0 to 239 kPa) */
-  percent = (int)constrain(kPa_{idx}, 0, 239);`,
+  percent = (int)lround(constrain(kPa_{idx}, 0, 239));`,
 
       "Management thresholds": `  /*
  Soil water tension against the irrigation range for this soil type.
@@ -870,48 +739,24 @@ const float thr_high_{idx}  = {thr_high};   /* 40 % depletion, kPa */
   else if (kPa_{idx} >  thr_low_{idx})  percent = 50;   /* irrigation range */
   else                                  percent = 100;  /* saturation */`,
     },
-    Watermark_direct: {
-      "Raw value (Resistance)": `  /* genuine resistance on this wiring, in kOhm */
-  percent = (int)resK_{idx};`,
-      Tension: `  percent = (int)kPa_{idx};`,
-      "Transformed Raw Value": `  {
-    float wmSpan_{idx} = dry_kPa_{idx} - wet_kPa_{idx};
-    percent = (wmSpan_{idx} != 0)
-      ? (int)constrain((dry_kPa_{idx} - kPa_{idx}) * 100.0 / wmSpan_{idx}, 0, 100)
-      : 0;
-  }`,
-      "Management thresholds": `  if      (kPa_{idx} >= thr_high_{idx}) percent = 0;
-  else if (kPa_{idx} >  thr_low_{idx})  percent = 50;
-  else                                  percent = 100;`,
-    },
-
-    Temperature_direct: {
-      "Temperature F": `  percent = (int)tempF_{idx};`,
-      "Temperature C": `  percent = (int)T_{idx};`,
-      "Raw value (Temperature)": `  percent = (int)T_{idx};`,
-      "Raw Value": `  percent = (int)resK_{idx};   /* resistance, kOhm */`,
-    },
-
     Watermark_Temperature: {
       "Temperature F": `  /* deg f = 20 + 48.48 x (v - 0.49) */
-  percent = (int)tempF_{idx};`,
+  percent = (int)lround(tempF_{idx});`,
 
       "Temperature C": `  /* deg c = (deg f - 32) / 1.8 */
-  percent = (int)T_{idx};`,
+  percent = (int)lround(T_{idx});`,
 
-      "Raw value (Temperature)": `  percent = (int)T_{idx};  /* temperature, directly read */`,
-      "Raw value (Resistance)": `  /* the VA-3 reports tension, not resistance */
-  percent = (int)kPa_{idx};`,
+      "Raw value (Temperature)": `  percent = (int)lround(T_{idx});  /* temperature, directly read */`,
       "Transformed Raw Value": `  /* Tension as a wetness percentage: dry_kPa -> 0 %, wet_kPa -> 100 % */
   {
     float wmSpan_{idx} = dry_kPa_{idx} - wet_kPa_{idx};
     percent = (wmSpan_{idx} != 0)
-      ? (int)constrain((dry_kPa_{idx} - kPa_{idx}) * 100.0 / wmSpan_{idx}, 0, 100)
+      ? (int)lround(constrain((dry_kPa_{idx} - kPa_{idx}) * 100.0 / wmSpan_{idx}, 0, 100))
       : 0;   /* not calibrated */
   }`,
-      Temperature: `  percent = (int)T_{idx};  /* temperature, directly read */`,
+      Temperature: `  percent = (int)lround(T_{idx});  /* temperature, directly read */`,
       Tension: `  /* kPa = Volts / 0.01176, temperature-compensated inside the VA-3 */
-  percent = (int)constrain(kPa_{idx}, 0, 239);`,
+  percent = (int)lround(constrain(kPa_{idx}, 0, 239));`,
 
       "Management thresholds": `  /*
  Soil water tension against the irrigation range for this soil type.
@@ -1204,93 +1049,6 @@ bool va3ChannelPresent(uint8_t pin) {
   return readSettled(pin) < VA3_MAX_COUNTS;   /* passive - no pull-up, ever */
 }
 
-/*
-   direct wiring, no adapter.
-
-   a bare WATERMARK is a variable resistor. Irrometer's reference circuit puts
-   it in a divider with a known series resistor and reads the midpoint. two
-   rules from their developer guide are not optional:
-
-     - excitation must alternate polarity. a steady DC voltage builds charge on
-       the electrodes, which offsets the reading and eats the sensor. two
-       digital pins take turns being source and ground, and the two readings
-       are averaged.
-     - excitation must be brief. no more than 50 ms, with the measurement taken
-       within about 100 microseconds of it starting.
-
-   ONE bare sensor only. wet soil conducts between sensors, so two of them
-   share a path and the board ends up reading between the wrong electrodes.
-   isolating more than one needs a multiplexer, which this sketch does not
-   drive. the form refuses to generate more than one direct block.
-*/
-
-const int WM_EXC_A = 2;    /* free on the LCD keypad shield */
-const int WM_EXC_B = 3;
-const long WM_OPEN_OHMS  = 40000L;   /* above this: nothing connected */
-const long WM_SHORT_OHMS = 200L;     /* below this: shorted leads */
-
-float readDirectResistance(uint8_t pin, float rxKOhm) {
-  pinMode(WM_EXC_A, OUTPUT);
-  pinMode(WM_EXC_B, OUTPUT);
-
-  /* direction 1: a drives, b is ground. */
-  digitalWrite(WM_EXC_B, LOW);
-  digitalWrite(WM_EXC_A, HIGH);
-  delayMicroseconds(90);
-  int v1 = analogRead(pin);
-  digitalWrite(WM_EXC_A, LOW);
-
-  delay(10);
-
-  /*
- direction 2: b drives, a is ground. reverses the charge left by the first
-     reading so the sensor ends the cycle neutral.
-*/
-  digitalWrite(WM_EXC_A, LOW);
-  digitalWrite(WM_EXC_B, HIGH);
-  delayMicroseconds(90);
-  int v2 = analogRead(pin);
-  digitalWrite(WM_EXC_B, LOW);
-
-  /* leave both pins low so nothing sits energised between readings. */
-  pinMode(WM_EXC_A, INPUT);
-  pinMode(WM_EXC_B, INPUT);
-
-  float supply = 5.0;
-  float volts1 = (v1 / 1023.0) * supply;
-  float volts2 = (v2 / 1023.0) * supply;
-  if (volts1 <= 0.001 || volts2 >= supply - 0.001) return -1.0;
-
-  float rA = rxKOhm * (supply - volts1) / volts1;
-  float rB = rxKOhm * volts2 / (supply - volts2);
-  return (rA + rB) / 2.0;
-}
-
-/*
- Irrometer's published three-segment calibration. resK is kilohms, TC is
-   soil temperature in Celsius. returns centibars, which are kPa. the two upper
-   segments come out negative (Irrometer reports suction as negative
-   centibars), so they are taken as a magnitude to join the 550 to 1000 ohm
-   segment, which is already positive.
-*/
-float watermarkCentibars(float resK, float TC) {
-  float tempD = 1.00 + 0.018 * (TC - 24.00);
-  float ohms = resK * 1000.0;
-  if (ohms >= WM_OPEN_OHMS || ohms <= 0) return 255.0;   /* open circuit */
-  if (ohms <= WM_SHORT_OHMS) return 0.0;                 /* shorted */
-  if (ohms > 8000.0) {
-    return fabs(-2.246 - 5.239 * resK * tempD
-                - 0.06756 * resK * resK * tempD * tempD);
-  }
-  if (ohms > 1000.0) {
-    return fabs((-3.213 * resK - 4.093) / (1.0 - 0.009733 * resK - 0.01205 * TC));
-  }
-  if (ohms > 550.0) {
-    return (resK * 23.156 - 12.736) * tempD;
-  }
-  return 0.0;                                            /* saturated */
-}
-
 bool portHasSensor(uint8_t pin) {
   /*
  a floating pin holds whatever charge it last saw (leakage is tiny), so a
@@ -1533,8 +1291,6 @@ const OUTPUT_ALIASES = {
   "rate of change of soil water status": "Rate of Change",
   thresholds: "Threshold (very dry/dry/wet)",
   "threshold (very dry/dry/wet)": "Threshold (very dry/dry/wet)",
-  "raw value (resistance)": "Raw value (Resistance)",
-  "raw value (resistance, in kω)": "Raw value (Resistance)",
   "tension (kpa)": "Tension",
   tension: "Tension",
   "raw value (temperature, in °f)": "Temperature F",
@@ -1579,37 +1335,21 @@ const SOIL_THRESHOLDS = {
  line 1 of the LCD is 16 characters and reads "PORT NAME VALUE", so a name
    gets seven of them. it names what the probe measures rather than who makes
    it: a grower knows they installed a capacitive sensor, not that the part
-   number is a DFRobot. keep new entries to seven characters.
+   number is a DFRobot. keep new entries to four characters, so
+   "A1 WM+T 239 kPa" and "A1 CAP: 100 %" still fit on sixteen.
 */
-/* seven characters, the room line 1 leaves after the port. */
-const SENSOR_ABBREV_DIRECT = {
-  Watermark: "WM-WIRE",
-  Watermark_Temperature: "WM-WIRE",
-  Temperature: "TS-WIRE",
-};
-
+/* four characters at most: the port, the name, the value and its unit share 16. */
 const SENSOR_ABBREV = {
-  DF_robot: "CAPSENS",
-  Watermark: "WM200SS",
-  Watermark_Temperature: "WM+TEMP",
-  Temperature: "TS200",
+  DF_robot: "CAP",
+  Watermark: "WM",
+  Watermark_Temperature: "WM+T",
+  Temperature: "TEMP",
 };
 
 /*
  Watermark management thresholds use agronomic states; the capacitive probe
    keeps the plain wet/dry wording. percent is always "higher = wetter".
 */
-/*
- true when this block says it is wired straight to the Arduino rather than
-   through the 200SS-VA3.
-*/
-function isDirectWiring(block) {
-  const p = (block.params || []).find(
-    (prm) => normalizeParamName(prm.name) === "wiring",
-  );
-  return !!p && /direct/i.test(String(p.value));
-}
-
 function stateLinesFor(sensorKey, outKey, idx) {
   /*
  volumetric moisture is a plain percentage, so it almost never lands on
@@ -1682,24 +1422,7 @@ function buildIno(blocks, surveyAnswers = {}) {
        from. Tension still reports the Watermark port, which is correct.
 */
     const sensorKey = resolveSensorKey(b.sensor);
-    /*
- a block wired straight to the board uses a different template entirely:
-       it has to do the excitation and calibration the adapter would have done.
-       the choice is a parameter rather than a separate sensor type, so the
-       grower picks their sensor first and says how it is connected second.
-*/
-    const wiredDirect = isDirectWiring(b);
-    if (wiredDirect && !TEMPLATES.sensors[sensorKey + "_direct"]) {
-      /*
- falling back to the adapter template here would hand someone code that
-         expects a voltage from hardware they did not wire.
-*/
-      throw new Error(
-        `${b.sensor} has no direct-wiring template, so it can only be read ` +
-          `through the 200SS-VA3 adapter.`,
-      );
-    }
-    const templateKey = wiredDirect ? sensorKey + "_direct" : sensorKey;
+    const templateKey = sensorKey;
     const outKey = resolveOutputKey(b.output);
     const isTempReading =
       outKey === "Temperature F" ||
@@ -1709,7 +1432,7 @@ function buildIno(blocks, surveyAnswers = {}) {
     const labelPort = isTempReading && b.partnerPort ? b.partnerPort : b.port;
     vars.port = labelPort;
     /* LCD line 1: port, short sensor name, then the value. */
-    vars.label = `${labelPort} ${(wiredDirect ? SENSOR_ABBREV_DIRECT[sensorKey] : SENSOR_ABBREV[sensorKey]) || SENSOR_ABBREV[sensorKey] || "SENSOR"}`;
+    vars.label = `${labelPort} ${SENSOR_ABBREV[sensorKey] || "SENSOR"}`;
     vars.stateLines = stateLinesFor(sensorKey, outKey, idx);
 
     /*
@@ -1756,17 +1479,8 @@ function buildIno(blocks, surveyAnswers = {}) {
  outputs that depend on a probe on ANOTHER port must also verify that
        probe is present, or a floating partner pin feeds garbage into them.
 */
-    const resolvedOut = resolveOutputKey(b.output);
     const needsPartnerProbe =
-      !wiredDirect &&
-      (needsDeepPartner(b.output) ||
-      (sensorKey === "Watermark_Temperature" &&
-        [
-          "Tension",
-          "Temperature F",
-          "Temperature C",
-          "Raw value (Temperature)",
-        ].includes(resolvedOut)));
+      needsDeepPartner(b.output) || sensorKey === "Watermark_Temperature";
     if (needsPartnerProbe) {
       /*
  the presence test has to match the probe on the partner port. a
@@ -1776,14 +1490,14 @@ function buildIno(blocks, surveyAnswers = {}) {
          test would call it missing exactly when the soil is driest, which is
          when a wetting front reading matters most.
 */
+      /*
+ the combined option always checks its temperature channel, which proves
+         itself by clearing its 0.49 v floor. an empty channel never does.
+*/
       const partnerCheck =
-        sensorKey === "Watermark_Temperature" && isTempReading
-          ? /*
- the temperature channel proves itself by clearing its 0.49 v
-               floor, which an empty channel never does
-                      */
-            `tempPresent_${idx}`
-          : sensorKey === "Watermark" || sensorKey === "Watermark_Temperature"
+        sensorKey === "Watermark_Temperature"
+          ? `tempPresent_${idx}`
+          : sensorKey === "Watermark"
             ? `va3ChannelPresent(${vars.partnerPort})`
             : `portHasSensor(${vars.partnerPort})`;
       loopBody += `  connected_${idx} = connected_${idx} && ${partnerCheck};\n`;
@@ -1988,10 +1702,39 @@ function usedPorts() {
     .filter(Boolean);
 }
 
+/*
+ the port each Watermark + temperature block names for its shared probe.
+   the probe sits on a pin of its own, so no other block may use that pin.
+*/
+function tempProbePorts() {
+  const ports = [];
+  document.querySelectorAll(".sensor-block").forEach((block) => {
+    const bid = block.dataset.bid;
+    const st = document.getElementById(`stype-sel-${bid}`);
+    if (!st || resolveSensorKey(st.value) !== "Watermark_Temperature") return;
+    const sel = document.getElementById(`partner-sel-${bid}`);
+    if (sel && sel.value) ports.push(sel.value);
+  });
+  return ports;
+}
+
 /* the first port no block has taken, or undefined when all five are in use */
 function nextFreePort() {
   const used = usedPorts();
   return PORTS.find((p) => !used.includes(p));
+}
+
+/*
+ the add button: refuse when every analog pin is already claimed, counting the
+   pin a shared temperature probe sits on. restoring a saved form calls
+   addBlock directly, before its ports are filled in, so the check lives here.
+*/
+function addBlockFromButton() {
+  if (document.querySelectorAll(".sensor-block").length && !nextFreePort()) {
+    showFormError(t("msg.portsFull"));
+    return;
+  }
+  addBlock();
 }
 
 function addBlock() {
@@ -2095,7 +1838,7 @@ function addBlock() {
             ${escapeHtml(t("form.partnerHelp1"))} <strong>${escapeHtml(t("form.partnerHelpShallow"))}</strong>${escapeHtml(t("form.partnerHelp2"))} <strong>${escapeHtml(t("form.partnerHelpDeep"))}</strong> ${escapeHtml(t("form.partnerHelp3"))}
           </div>
           <div class="field">
-            <select id="partner-sel-${bid}" aria-required="true" onchange="syncTempPorts(${bid}); refreshAllBlocks()"></select>
+            <select id="partner-sel-${bid}" aria-required="true" onchange="syncTempPorts(${bid}); refreshAllBlocks(); checkDuplicatePorts()"></select>
           </div>
         </div>
       </div>
@@ -2324,46 +2067,9 @@ function onVizChange(bid) {
    columns are full before k. require it in code so the field appears and the
    value reaches the sketch. (adding k to a free in_ column also works.)
 */
-/*
- parameters that belong to the whole sensor rather than to one measurement.
-   the spreadsheet lists inputs per measurement in in_a..in_e, which is right
-   for calibration values but wrong for these: how the sensor is wired, and the
-   constants that wiring needs, apply to every measurement it offers. without
-   this they were filtered out of the block before it reached the generator,
-   and the templates silently received zeros.
-*/
-const SENSOR_WIDE_PARAMS = [
-  "wiring",
-  "Rx",
-  "soil_temp_c",
-  "therm_r25",
-  "therm_beta",
-];
-
-/*
- these only exist because the sensor is wired straight to the board. on the
-   adapter path they are noise: the adapter owns the series resistor, does its
-   own temperature compensation, and never exposes a thermistor. showing a
-   grower a field they must not touch is worse than not showing it.
-*/
-const DIRECT_ONLY_PARAMS = ["Rx", "soil_temp_c", "therm_r25", "therm_beta"];
-
-/* the wiring a block is currently set to, read from the form. */
-function blockWiringValue(bid) {
-  let value = "";
-  document.querySelectorAll(`#params-${bid} .param-row`).forEach((row) => {
-    const nameEl = document.getElementById(`pname-${row.dataset.rid}`);
-    if (nameEl && normalizeParamName(nameEl.value) === "wiring") {
-      const valEl = document.getElementById(`pval-${row.dataset.rid}`);
-      if (valEl) value = valEl.value;
-    }
-  });
-  return value;
-}
-
 function extraParamsFor(outputVal) {
   const key = resolveOutputKey(outputVal);
-  const extra = SENSOR_WIDE_PARAMS.slice();
+  const extra = [];
   if (
     key === "Total Available Water (volumetric?)" ||
     key === "Total Available Water"
@@ -2400,16 +2106,13 @@ function refreshParams(bid) {
     extraParamsFor(outputVal),
   );
 
-  const direct = /direct/i.test(blockWiringValue(bid));
 
   document.querySelectorAll(`#params-${bid} .param-row`).forEach((row) => {
     const rid = row.dataset.rid;
     const nameEl = document.getElementById(`pname-${rid}`);
     if (!nameEl) return;
     const isLocked = row.dataset.locked === "1";
-    const directOnly = neededHas(DIRECT_ONLY_PARAMS, nameEl.value);
-    const visible =
-      neededHas(needed, nameEl.value) && !isLocked && (!directOnly || direct);
+    const visible = neededHas(needed, nameEl.value) && !isLocked;
     row.style.display = visible ? "" : "none";
     const valInput = document.getElementById(`pval-${rid}`);
     if (valInput) valInput.required = visible;
@@ -2547,7 +2250,12 @@ function populatePartnerPorts(bid, mode = "front") {
        carry both the tension and the temperature signal. not defaulted:
        silently picking a port made the sketch read an unconnected pin.
 */
-    choices = PORTS.filter((p) => /^A[1-5]$/.test(p) && p !== myPort);
+    choices = PORTS.filter(
+      (p) =>
+        /^A[1-5]$/.test(p) &&
+        p !== myPort &&
+        (!takenPorts.includes(p) || p === current),
+    );
     emptyMsg = t("form.noAnalogPort");
   } else {
     /* the deep wetting-front sensor IS its own block, so pick from those. */
@@ -2712,9 +2420,8 @@ function addParamRow(
 }
 
 /*
- a dropdown parameter can change which other parameters are worth showing:
-   choosing direct wiring brings out the series resistor, choosing the adapter
-   puts it away again.
+ a dropdown parameter can change other values: choosing a soil type fills in
+   the two tension thresholds.
 */
 function onChoiceParam(bid, name, value) {
   const key = normalizeParamName(name);
@@ -2766,7 +2473,11 @@ function checkDuplicatePorts() {
   const dupes = Object.entries(portMap)
     .filter(([, c]) => c > 1)
     .map(([p]) => p);
-  const analogCount = ports.filter((p) => /^A[1-5]$/.test(p)).length;
+  const tempPorts = tempProbePorts();
+  const tempClashes = [...new Set(tempPorts)].filter((p) => ports.includes(p));
+  const analogCount = new Set(
+    ports.concat(tempPorts).filter((p) => /^A[1-5]$/.test(p)),
+  ).size;
   /*
  note: the shared temperature port is not a sensor block, so it never
      appears in this list and cannot trigger a false duplicate warning
@@ -2776,6 +2487,7 @@ function checkDuplicatePorts() {
     messages.push(
       t("msg.portsDuplicate", { s: dupes.length > 1 ? "s" : "", ports: dupes.join(", ") }),
     );
+  tempClashes.forEach((p) => messages.push(t("msg.tempPortTaken", { port: p })));
   if (analogCount >= 5) messages.push(t("msg.portsFull"));
   const warn = document.getElementById("port-warning");
   if (messages.length) {
@@ -2993,6 +2705,16 @@ function handleGenerate() {
     }
     if (
       resolveSensorKey(b.sensor) === "Watermark_Temperature" &&
+      b.partnerPort &&
+      _pendingBlocks.some((o) => o.port === b.partnerPort)
+    ) {
+      showFormError(
+        t("msg.tempPortTaken", { port: b.partnerPort }),
+      );
+      return;
+    }
+    if (
+      resolveSensorKey(b.sensor) === "Watermark_Temperature" &&
       !b.partnerPort
     ) {
       showFormError(
@@ -3000,19 +2722,6 @@ function handleGenerate() {
       );
       return;
     }
-  }
-
-  /*
- wet soil conducts between bare sensors, so two of them read partly through
-     each other and the electrodes corrode. isolating more than one needs a
-     multiplexer the sketch does not drive, so the form stops at one.
-*/
-  const directBlocks = _pendingBlocks.filter(isDirectWiring);
-  if (directBlocks.length > 1) {
-    showFormError(
-      t("msg.oneDirectOnly", { ports: directBlocks.map((b) => b.port).join(", ") }),
-    );
-    return;
   }
 
   const deepPorts = _pendingBlocks

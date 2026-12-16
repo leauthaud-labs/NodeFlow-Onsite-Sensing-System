@@ -135,23 +135,12 @@
               Videos on how to use the device are still to be added.
             </p>
             <p data-i18n="info.p3">
-              To generate the code for your NodeFlow On-site device, you will
-              select the following for each port you plan to use (for example
-              A1, A2, A3):
+              To generate the code for your NodeFlow On-site device, you fill
+              in one section for each port you plan to use (for example A1, A2,
+              A3). In each section you choose three things: the sensor connected
+              to that port, the measurement shown on the LCD screen, and how that
+              measurement is shown. Each port can only have one sensor.
             </p>
-            <p class="info-port-note">
-              <em data-i18n="info.portNote"
-                >Please note that you can only connect one type of sensor to
-                each port.</em
-              >
-            </p>
-            <ul class="info-list">
-              <li data-i18n="info.li1">What kind of sensor you plan to use</li>
-              <li data-i18n="info.li2">
-                Which variable will be displayed on the LCD screen
-              </li>
-              <li data-i18n="info.li3">How this variable will be visualized</li>
-            </ul>
             <p data-i18n="info.addPorts">
               Once you have filled in the section “Sensor-Arduino port
               connection specifications” for one port, you will be able to
@@ -240,7 +229,7 @@
         aria-live="assertive"
       ></div>
 
-      <button class="add-block-btn" type="button" onclick="addBlock()">
+      <button class="add-block-btn" type="button" onclick="addBlockFromButton()">
         <span data-i18n="form.addBlock">+ Add another sensor and port</span>
       </button>
 
