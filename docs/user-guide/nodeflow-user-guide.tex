@@ -976,25 +976,24 @@ These two drawings show how the screen picks a state, using the form's
 default values for the capacitive probe and the loam values for the Watermark.
 
 \begin{center}
-\begin{tikzpicture}[font=\small, x=0.03cm]
-  % capacitive: reading 250..650, wet below 330, dry 330-450, very dry above 450
-  \node[anchor=west, font=\small\bfseries] at (250,1.95) {Capacitive probe (raw reading)};
-  \fill[blue!25]   (250,0) rectangle (330,0.7);
-  \fill[green!25]  (330,0) rectangle (450,0.7);
-  \fill[brown!45] (450,0) rectangle (650,0.7);
-  \draw (250,0) rectangle (650,0.7);
-  \node at (290,0.35) {Wet};
-  \node at (390,0.35) {Dry};
-  \node at (550,0.35) {Very dry};
-  \foreach \v/\l in {330/{330, lower threshold}, 450/{450, upper threshold}} {
+\begin{tikzpicture}[font=\small, x=0.022cm]
+  \node[anchor=west, font=\small\bfseries] at (0,1.95) {Capacitive probe (raw reading)};
+  \fill[blue!25]   (0,0) rectangle (80,0.7);
+  \fill[green!25]  (80,0) rectangle (275,0.7);
+  \fill[brown!45] (275,0) rectangle (600,0.7);
+  \draw (0,0) rectangle (600,0.7);
+  \node at (40,0.35) {Wet};
+  \node at (177,0.35) {Dry};
+  \node at (437,0.35) {Very dry};
+  \foreach \v/\l in {80/{80, lower threshold}, 275/{275, upper threshold}} {
     \draw (\v,0) -- (\v,-0.15);
     \node[below, font=\footnotesize, align=center] at (\v,-0.12) {\l};
   }
-  \foreach \v/\l in {280/{in water\\about 280}, 590/{in air\\about 590}} {
+  \foreach \v/\l in {0/{in water\\about 0}, 500/{in air\\about 440--560}} {
     \draw[black!60] (\v,0.7) -- (\v,0.85);
     \node[above, font=\scriptsize, align=center, black!70] at (\v,0.8) {\l};
   }
-  \draw[-{Stealth}, black!60] (260,-0.75) -- node[below, font=\footnotesize]{wetter \quad reading goes up as the soil dries \quad drier} (640,-0.75);
+  \draw[-{Stealth}, black!60] (10,-0.75) -- node[below, font=\footnotesize]{wetter \quad reading goes up as the soil dries \quad drier} (590,-0.75);
 \end{tikzpicture}
 
 \bigskip
@@ -1061,18 +1060,18 @@ choices need.
 \hline
 \endhead
 \multicolumn{4}{l}{\emph{Capacitive soil moisture sensor (DFRobot)}} \\
-Air value (max) & The sensor's reading in open air (0\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. About 590. \\
-Water value (min) & The sensor's reading in water (100\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. About 280. \\
+Air value (max) & The sensor's reading in open air (0\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. Usually about 440 to 560, depending on the probe. Default 500. \\
+Water value (min) & The sensor's reading in water (100\,\%). & Raw Sensor Value (\%) & Measure it: section~\ref{sec:calibration}. Usually close to 0. Default 0. \\
 Air value & The sensor's reading in open air. & Volumetric soil moisture, Total available water & Same as Air value (max). \\
 Water value & The sensor's reading in water. & Volumetric soil moisture, Total available water & Same as Water value (min). \\
 k & A number that links the sensor reading to the amount of water in your soil. & Volumetric soil moisture, Total available water & A full calibration: compare sensor readings with soil samples whose water content is measured, ideally by a lab. Default 6.1 is only a starting point. \\
 Field capacity & How much water the soil holds after excess water has drained away (m\textsuperscript{3}/m\textsuperscript{3}). & Volumetric soil moisture (state), Total available water & Often measured by an analytical lab, or estimated from your soil texture. \\
 Wilting point & How much water is left when plants can no longer take any up (m\textsuperscript{3}/m\textsuperscript{3}). & Volumetric soil moisture (state), Total available water & Often measured by an analytical lab, or estimated from your soil texture. \\
-Upper threshold (between Very dry and Dry) & Reading above which the screen shows Very dry. & Management thresholds & Your own tests in your soil (section~1.2). The default, 450, is the reading at the default wilting point. \\
-Lower threshold (between Dry and Wet) & Reading at or below which the screen shows Wet. & Management thresholds & Your own tests in your soil (section~1.2). The default, 330, is the reading at the default field capacity. \\
+Upper threshold (between Very dry and Dry) & Reading above which the screen shows Very dry. & Management thresholds & Your own tests in your soil (section~1.2). The default, 275, is the reading at the default wilting point. \\
+Lower threshold (between Dry and Wet) & Reading at or below which the screen shows Wet. & Management thresholds & Your own tests in your soil (section~1.2). The default, 80, is the reading at the default field capacity. \\
 Shallow sensor depth & Depth of the upper sensor (cm). & Wetting front, Vertical flow rate & Measure it when you install the sensor. \\
 Deep sensor depth & Depth of the lower sensor (cm). & Wetting front, Vertical flow rate & Measure it when you install the sensor. \\
-Front arrival reading & Reading below which the water counts as having arrived. & Wetting front, Vertical flow rate & Your own tests: note the reading just after the soil around the sensor gets wet. Default 400. \\
+Front arrival reading & Reading below which the water counts as having arrived. & Wetting front, Vertical flow rate & Your own tests: note the reading just after the soil around the sensor gets wet. Default 200. \\
 \hline
 \multicolumn{4}{l}{\emph{Irrometer Watermark 200SS}} \\
 Soil type & Your soil texture. Fills in the two thresholds below. & Management thresholds & Your knowledge of the field, a soil survey or a lab. \\
@@ -1179,17 +1178,16 @@ and the 200TS above.
         the form is not from the paper; fit k for your own soil.
 
 \begin{center}
-\begin{tikzpicture}[font=\small, x=0.032cm, y=0.075cm]
-  % x: reading 280..600, y: theta % 0..60
-  \draw[-{Stealth}] (280,0) -- (610,0) node[right, font=\footnotesize] {reading $V$};
-  \draw[-{Stealth}] (280,0) -- (280,64) node[above, font=\footnotesize] {volumetric soil moisture (\%)};
-  \foreach \v in {280,400,500,590} \draw (\v,0) -- (\v,-1.2) node[below, font=\footnotesize] {\v};
-  \foreach \t in {0,20,40,60} \draw (280,\t) -- (276,\t) node[left, font=\footnotesize] {\t};
-  \draw[very thick, blue!70!black, domain=287:590, samples=120, smooth]
-    plot (\x, {-100/6.1*ln((\x-280)/310)});
-  \node[font=\footnotesize, align=left, anchor=west] at (420,40) {water value 280, air value 590,\\k $=6.1$ (the form's defaults)};
-  \fill (590,0) circle (1.6pt);
-  \node[above, font=\footnotesize] at (590,3) {air: 0\,\%};
+\begin{tikzpicture}[font=\small, x=0.02cm, y=0.06cm]
+  \draw[-{Stealth}] (0,0) -- (530,0) node[right, font=\footnotesize] {reading $V$};
+  \draw[-{Stealth}] (0,0) -- (0,104) node[above, font=\footnotesize] {volumetric soil moisture (\%)};
+  \foreach \v in {0,100,200,300,400,500} \draw (\v,0) -- (\v,-1.5) node[below, font=\footnotesize] {\v};
+  \foreach \t in {0,20,40,60,80,100} \draw (0,\t) -- (-5,\t) node[left, font=\footnotesize] {\t};
+  \draw[very thick, blue!70!black, domain=1.2:500, samples=200, smooth]
+    plot (\x, {-100/6.1*ln(\x/500)});
+  \node[font=\footnotesize, align=left, anchor=west] at (200,60) {water value 0, air value 500,\\k $=6.1$ (the form's defaults)};
+  \fill (500,0) circle (1.6pt);
+  \node[above, font=\footnotesize] at (500,3) {air: 0\,\%};
 \end{tikzpicture}
 \figcaption{The equation for volumetric soil moisture with the form's default
 values. The curve climbs steeply near the water value, and the screen shows
@@ -1217,13 +1215,25 @@ measure yours.
         value} as the display. Generate the file and
         upload it.
   \item Hold the probe in open air, away from your hand. Write down the number
-        on the screen. It will be somewhere near 590.
+        on the screen. It is usually somewhere between 440 and 560, depending on
+        the probe.
   \item Stand the probe in a glass of water, up to but not past the line marked
-        on it. Write down that number. It will be somewhere near 280.
+        on it. Write down that number. It is usually close to 0.
   \item Go back to the form, choose the measurement you actually want, and put
         your two numbers into the air value and water value boxes.
   \item Generate the file again and upload it.
 \end{enumerate}
+
+Each probe has its own numbers. Write them down and mark the probe, so they
+stay together.
+
+\textbf{If you use Management Thresholds,} move the two thresholds to match your
+probe. A good starting point, the same proportions as the defaults:
+\begin{itemize}
+  \item Upper threshold $=$ water value $+ \; 0.55 \times$ (air value $-$ water value)
+  \item Lower threshold $=$ water value $+ \; 0.16 \times$ (air value $-$ water value)
+\end{itemize}
+For example, a probe that reads 443 in air and 0 in water gets 244 and 71.
 
 % =====================================================================
 \section{When something looks wrong}
